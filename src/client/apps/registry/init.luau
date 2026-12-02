@@ -107,9 +107,14 @@ function overview_query.mount(props: props, destroy: () -> ())
 		local picking = enable_pick()
 		local key = `select entity:{props.host} {props.vm} {props.id}`
 
-		if picking then
-			ContextActionService:BindAction(key, open_entity_widget, false, Enum.UserInputType.MouseButton1)
+		if not picking then
+			current_entity(nil)
+			entity_hovering_over(nil)
+			hovering_over(nil)
+			return
 		end
+
+		ContextActionService:BindAction(key, open_entity_widget, false, Enum.UserInputType.MouseButton1)
 
 		cleanup(function()
 			ContextActionService:UnbindAction(key)

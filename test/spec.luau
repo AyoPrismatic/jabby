@@ -1464,7 +1464,7 @@ test("bug/registry-refresh-sends-everything", function()
 	stop(q)
 end)
 
-known("bug/registry-window-pick-off", "upstream bug: the highlight and tooltip stay", function()
+test("bug/registry-window-pick-off", function()
 	local world = jecs.world()
 	local part = H.instance("Part", "Target")
 	local e = world:entity()
