@@ -1034,7 +1034,7 @@ test("bug/registry-window-bad-page-numbers", function()
 	end)
 end)
 
-known("bug/entity-window-new-component-shows", "upstream bug: the component list isn't notified", function()
+test("bug/entity-window-new-component-shows", function()
 	local world, id = register_world()
 	named(world, "Health")
 	local e = world:entity()

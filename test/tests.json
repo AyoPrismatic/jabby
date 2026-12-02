@@ -1,7 +1,7 @@
 {
-	"passed": 49,
+	"passed": 50,
 	"failed": 0,
-	"known_failures": 3,
+	"known_failures": 2,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -51,7 +51,7 @@
 		{"id": "bug/scheduler-removed-system", "status": "pass"},
 		{"id": "bug/scheduler-duplicate-frames", "status": "pass"},
 		{"id": "bug/registry-window-bad-page-numbers", "status": "pass"},
-		{"id": "bug/entity-window-new-component-shows", "status": "known_failure", "note": "upstream bug: the component list isn't notified"},
+		{"id": "bug/entity-window-new-component-shows", "status": "pass"},
 		{"id": "bug/entity-window-deletes-once", "status": "known_failure", "note": "upstream bug: the delete message is sent every frame"},
 		{"id": "bug/queue-keeps-messages", "status": "pass"},
 		{"id": "bug/convert-units-tiny", "status": "known_failure", "note": "upstream bug: below 1e-12 there is no prefix"}

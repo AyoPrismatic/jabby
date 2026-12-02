@@ -96,6 +96,7 @@ return function(props: props)
 
 							if props.components()[key] ~= nil then return end
 							props.components()[key] = text()
+							props.components(props.components())
 						end,
 						accent = true
 					},

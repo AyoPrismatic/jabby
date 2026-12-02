@@ -1,6 +1,3 @@
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-
 local pebble = require(script.Parent.Parent.Parent.Parent.Parent.pebble)
 local vide = require(script.Parent.Parent.Parent.Parent.Parent.vide)
 local remotes = require(script.Parent.Parent.Parent.Parent.modules.remotes)
@@ -29,12 +26,6 @@ type props = {
 	destroy: () -> (),
 	delete: () -> ()
 }
-
-local mouse_location = source(Vector2.zero)
-
-RunService.PreRender:Connect(function()
-	mouse_location(UserInputService:GetMouseLocation())
-end)
 
 return function(props: props)
 	local outgoing = {
