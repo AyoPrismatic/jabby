@@ -1535,7 +1535,7 @@ test("bug/entity-window-late-reply", function()
 	end)
 end)
 
-known("bug/entity-window-cancelled-addition", "upstream bug: the row of a cancelled addition stays", function()
+test("bug/entity-window-cancelled-addition", function()
 	local world, id = register_world()
 	named(world, "Health")
 	local e = world:entity()

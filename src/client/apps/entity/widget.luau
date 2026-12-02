@@ -36,6 +36,7 @@ return function(props: props)
 	local live_updates = props.live_updates
 	local changes = props.changes
 
+	local added: {[string]: true} = {}
 	local text = source("")
 	local adding = source(false)
 	local editing = source(false :: false | string)
@@ -109,7 +110,8 @@ return function(props: props)
 				components = props.components,
 				editing = editing,
 				text = text,
-				changes = changes
+				changes = changes,
+				added = added
 			},
 			
 			add_component {
@@ -163,6 +165,7 @@ return function(props: props)
 						return next(changes()) == nil
 					end,
 					activated = function()
+						table.clear(added)
 						props.apply_changes(true)
 					end
 				},
@@ -178,7 +181,12 @@ return function(props: props)
 						return next(changes()) == nil
 					end,
 					activated = function()
+						for key in added do
+							props.components()[key] = nil
+						end
+						table.clear(added)
 						changes({})
+						props.components(props.components())
 					end
 				}
 

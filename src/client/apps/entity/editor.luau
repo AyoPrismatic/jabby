@@ -7,6 +7,8 @@ local show = vide.show
 type props = {
 	components: () -> {[string]: string},
 	changes: vide.Source<{[string]: string}>,
+	--- rows that only exist because of a change
+	added: {[string]: true},
 	editing: vide.Source<false | string>,
 	text: vide.Source<string>
 }
@@ -96,6 +98,7 @@ return function(props: props)
 
 							if props.components()[key] ~= nil then return end
 							props.components()[key] = text()
+							props.added[key] = true
 							props.components(props.components())
 						end,
 						accent = true
