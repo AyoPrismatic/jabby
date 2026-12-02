@@ -16,7 +16,7 @@ local MAX_BUFFER_SIZE = 50
 local n = 0
 local schedulers = {}
 
-local function unit() end
+local clock = os.clock
 
 local function create_scheduler()
 
@@ -73,17 +73,21 @@ local function create_scheduler()
 	end
 
 	local function ASSERT_SYSTEM_VALID(id: SystemId)
-		assert(scheduler.valid_system_ids[id], `attempt to use unknown system with id #{id}`)
+		if not scheduler.valid_system_ids[id] then
+			error(`attempt to use unknown system with id #{id}`, 2)
+		end
 	end
 
+	local all_frames, all_updated = scheduler.system_frames, scheduler.system_frames_updated
+
 	local function ADD_FRAME(id: SystemId, s: number)
-		local buffer = scheduler.system_frames[id]
+		local buffer = all_frames[id]
 		if not buffer then return end -- the system removed itself
 
 		local frame = { i = frames, s = s }
 		frames += 1
 
-		local updated = scheduler.system_frames_updated[id]
+		local updated = all_updated[id]
 		updated[frame] = true
 		local last_frame = buffer[MAX_BUFFER_SIZE]
 		if last_frame then
@@ -159,26 +163,26 @@ local function create_scheduler()
 		error("todo")
 	end
 
+	local all_data, all_watches = scheduler.system_data, scheduler.system_watches
+
 	function scheduler:run<T...>(id: SystemId, system: (T...) -> (), ...: T...)
-		ASSERT_SYSTEM_VALID(id)
-		local system_data = scheduler.system_data[id]
-
+		local system_data = all_data[id]
+		if not system_data then ASSERT_SYSTEM_VALID(id) end
 		if system_data.paused then return end
-		
-		local watches = scheduler.system_watches[id]
-		local cleanup_watches = unit
 
-		if watches then
+		-- the list is gone with its last watch
+		local cleanup_watches
+		if all_watches[id] then
 			STOP_UNFINISHED(id)
 			cleanup_watches = ENABLE_WATCHES(id)
 			unfinished[id] = cleanup_watches
 		end
 
-		local started_at = os.clock()
+		local started_at = clock()
 		system(...)
-		ADD_FRAME(id, os.clock() - started_at)
+		ADD_FRAME(id, clock() - started_at)
 
-		if watches then
+		if cleanup_watches then
 			cleanup_watches()
 			if unfinished[id] == cleanup_watches then unfinished[id] = nil end
 		end
