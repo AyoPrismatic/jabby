@@ -1,7 +1,7 @@
 local Players = game:GetService("Players")
 
 local vide = require(script.Parent.Parent.Parent.Parent.Parent.Parent.vide)
-local queue = require(script.Parent.Parent.Parent.Parent.Parent.modules.queue)
+local queue = require(script.Parent.Parent.Parent.Parent.scoped_queue)
 local remotes = require(script.Parent.Parent.Parent.Parent.Parent.modules.remotes)
 local reverse_connector = require(script.Parent.Parent.Parent.Parent.Parent.modules.reverse_connector)
 

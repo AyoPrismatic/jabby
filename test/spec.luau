@@ -839,7 +839,7 @@ known("bug/home-updates-once-per-client", "upstream bug: duplicates are compared
 	eq(#results, 1)
 end)
 
-known("bug/closed-windows-stop-listening", "upstream bug: every closed window keeps collecting all messages", function()
+test("bug/closed-windows-stop-listening", function()
 	local _, id = register_world()
 	local _, scheduler_id = register_scheduler()
 	app("home", nil, function() end)

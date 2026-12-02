@@ -1,7 +1,7 @@
 {
-	"passed": 22,
+	"passed": 23,
 	"failed": 0,
-	"known_failures": 30,
+	"known_failures": 29,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -37,7 +37,7 @@
 		{"id": "bug/net-bad-targets-leave-nothing", "status": "known_failure", "note": "upstream bug: the target is used as a table key before it is checked"},
 		{"id": "bug/net-departed-players", "status": "known_failure", "note": "upstream bug: queries, inspectors, schedulers and watches of players who left run forever"},
 		{"id": "bug/home-updates-once-per-client", "status": "known_failure", "note": "upstream bug: duplicates are compared by table, and the loop returns at the first one"},
-		{"id": "bug/closed-windows-stop-listening", "status": "known_failure", "note": "upstream bug: every closed window keeps collecting all messages"},
+		{"id": "bug/closed-windows-stop-listening", "status": "pass"},
 		{"id": "bug/pick-highlights-the-registered-part", "status": "known_failure", "note": "upstream bug: the part moves one parent too far"},
 		{"id": "bug/lon-strings-survive", "status": "known_failure", "note": "upstream bug: the backslash itself is unescaped, not the character after it"},
 		{"id": "bug/lon-nested-calls", "status": "known_failure", "note": "upstream bug: all calls share one argument table"},

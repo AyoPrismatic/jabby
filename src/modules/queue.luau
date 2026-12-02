@@ -3,6 +3,7 @@ export type Queue<T...> = typeof(setmetatable(
 	{} :: {
 		add: (self: Queue<T...>, T...) -> (),
 		clear: (self: Queue<T...>) -> (),
+		disconnect: (self: Queue<T...>) -> (),
 		iter: (self: Queue<T...>) -> () -> T...,
 	},
 	{} :: {
@@ -20,6 +21,7 @@ do
 	type _Queue = Queue<...any> & {
 		size: number,
 		columns: Array<Array<unknown>>,
+		connection: any,
 	}
 
 	local columns_mt = {
@@ -93,6 +95,16 @@ do
 		end
 	end
 
+	function Queue.disconnect(self: _Queue)
+		local connection = self.connection
+		if not connection then return end
+		if type(connection) == "table" and connection.disconnect then
+			connection.disconnect()
+		else
+			connection:Disconnect()
+		end
+	end
+
 	Queue.iter = iter
 	Queue.__iter = iter
 
@@ -113,7 +125,8 @@ local queue_create = function<T...>(signal: ISignal<T...>?): Queue<T...>
 	if signal then
 		local connector = (signal :: any).connect or (signal :: any).Connect
 		assert(connector, "signal has no member `connect()`")
-		connector(signal, function(...)
+		local self: any = queue
+		self.connection = connector(signal, function(...)
 			queue:add(...)
 		end)
 	end

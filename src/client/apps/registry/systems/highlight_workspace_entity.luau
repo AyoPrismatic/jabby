@@ -1,4 +1,4 @@
-local queue = require(script.Parent.Parent.Parent.Parent.Parent.modules.queue)
+local queue = require(script.Parent.Parent.Parent.Parent.scoped_queue)
 local remotes = require(script.Parent.Parent.Parent.Parent.Parent.modules.remotes)
 
 type Context = {
