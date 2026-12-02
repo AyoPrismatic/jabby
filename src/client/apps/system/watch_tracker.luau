@@ -5,6 +5,7 @@ local tooltip = require(script.Parent.Parent.Parent.components.tooltip)
 local virtualscroller_horizontal = require(script.Parent.Parent.Parent.components.virtualscroller_horizontal)
 
 local create = vide.create
+local derive = vide.derive
 local source = vide.source
 
 type props = {
@@ -30,28 +31,41 @@ return function(props: props)
 	local per_frame_data = props.per_frame_data
 	local changes = props.changes
 
-	local function sheet_changes()
+	local function sheet_column(name: string, values: {any})
+		return table.move(values, 1, #values, 2, {name})
+	end
+
+	local sheet_changes = derive(function()
 		local changes = changes()
 
 		return {
-			{"type", unpack(changes.types)},
-			{"entity", unpack(changes.entities)},
-			{"component", unpack(changes.component)},
-			{"value", unpack(changes.values)}
+			sheet_column("type", changes.types),
+			sheet_column("entity", changes.entities),
+			sheet_column("component", changes.component),
+			sheet_column("value", changes.values)
 		}
-	end
+	end)
 
-	local function max()
-		return math.max(1, unpack(per_frame_data()))
-	end
-	
-	local function total_changes()
+	-- frames can be missing, they come over an unreliable remote
+	local total_frames = derive(function()
+		return table.maxn(per_frame_data())
+	end)
+
+	local max = derive(function()
+		local max = 1
+		for _, value in per_frame_data() do
+			max = math.max(max, value)
+		end
+		return max
+	end)
+
+	local total_changes = derive(function()
 		local sum = 0
 		for _, value in per_frame_data() do
 			sum += value
 		end
 		return sum
-	end
+	end)
 
 	local hovering_over = source(false)
 
@@ -106,7 +120,7 @@ return function(props: props)
 					}
 				end,
 				max_items = function()
-					return #per_frame_data()
+					return total_frames()
 				end,
 
 				create "UIStroke" {Color = pebble.theme.bg[-3]},
@@ -118,15 +132,14 @@ return function(props: props)
 					ScrollBarThickness = 6,
 
 					CanvasPosition = function()
-						per_frame_data()
-						return Vector2.new(table.maxn(per_frame_data()) * PROFILER_THICKNESS)
+						return Vector2.new(total_frames() * PROFILER_THICKNESS)
 					end,
 				}
 			},
 
 			pebble.typography {
 				text = function()
-					return `Recorded {#per_frame_data()} frames and tracked {total_changes()} changes`
+					return `Recorded {total_frames()} frames and tracked {total_changes()} changes`
 				end
 			},
 
