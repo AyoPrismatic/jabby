@@ -108,11 +108,11 @@ local function lex(source: string)
 	end
 
 	local function read_while(predicate: (char: string) -> boolean)
-		local str = ""
+		local chars = {}
 		while input.eof() == false and predicate(input.peek()) do
-			str ..= input.next()
+			table.insert(chars, input.next())
 		end
-		return str
+		return table.concat(chars)
 	end
 
 	local function skip_comment()
@@ -124,14 +124,14 @@ local function lex(source: string)
 	end
 
 	local function read_string(): String
-		local token = ""
+		local chars = {}
 		local eliminator = input.next()
 
 		while input.eof() == false and input.peek() ~= eliminator do
 			local char = input.next()
 
 			if char ~= "\\" then
-				token ..= char
+				table.insert(chars, char)
 				continue
 			end
 
@@ -141,10 +141,10 @@ local function lex(source: string)
 					code ..= input.next()
 				end
 				if tonumber(code) > 255 then input.croak(`cannot escape {code}`) end
-				token ..= string.char(tonumber(code) :: number)
+				table.insert(chars, string.char(tonumber(code) :: number))
 			else
 				local escape = input.next()
-				token ..= escape_chars[escape] or input.croak(`cannot escape {escape}`)
+				table.insert(chars, escape_chars[escape] or input.croak(`cannot escape {escape}`))
 			end
 		end
 
@@ -152,7 +152,7 @@ local function lex(source: string)
 
 		if input.peek() ~= eliminator then input.croak("unterminated string") end
 		input.next()
-		return {type = "string", s = token}
+		return {type = "string", s = table.concat(chars)}
 	end
 
 	local function read_number(): Number
