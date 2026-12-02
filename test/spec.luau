@@ -1182,7 +1182,7 @@ test("bug/watch-world-registered-twice", function()
 	frames(1)
 end)
 
-known("bug/watch-set-nil", "upstream bug: table.insert(t, nil) shifts the values after it", function()
+test("bug/watch-set-nil", function()
 	watched(function(world, scheduler, system, get)
 		local value = named(world, "Value")
 		local e = world:entity()

@@ -82,7 +82,7 @@ local function track_watch(watch: SystemWatch)
 				table.insert(frame.types, "change")
 				table.insert(frame.entities, entity)
 				table.insert(frame.component, component)
-				table.insert(frame.values, value)
+				table.insert(frame.values, if value == nil then NIL else value)
 				table.insert(frame.worlds, self)
 			else
 				local frame = watch.frames[watch.frame]
@@ -90,7 +90,7 @@ local function track_watch(watch: SystemWatch)
 				table.insert(frame.types, "move")
 				table.insert(frame.entities, entity)
 				table.insert(frame.component, component)
-				table.insert(frame.values, value)
+				table.insert(frame.values, if value == nil then NIL else value)
 				table.insert(frame.worlds, self)
 			end
 		end)
