@@ -1,7 +1,7 @@
 {
-	"passed": 72,
+	"passed": 73,
 	"failed": 0,
-	"known_failures": 10,
+	"known_failures": 9,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -75,7 +75,7 @@
 		{"id": "lon/errors-leave-no-state", "status": "pass"},
 		{"id": "bug/parser-names-with-digits", "status": "pass"},
 		{"id": "bug/parser-missing-comma-after-a-pair", "status": "pass"},
-		{"id": "bug/entity-edits-what-it-lists", "status": "known_failure", "note": "upstream bug: the shown name is parsed as a query"},
+		{"id": "bug/entity-edits-what-it-lists", "status": "pass"},
 		{"id": "bug/one-bad-message-does-not-stop-the-rest", "status": "known_failure", "note": "upstream bug: a stored bad value errors every frame"},
 		{"id": "bug/loop-isolates-systems", "status": "known_failure", "note": "upstream bug: one error stops all later systems of that frame"},
 		{"id": "bug/registry-request-and-close-in-one-frame", "status": "known_failure", "note": "upstream bug: disconnects are handled before requests"},

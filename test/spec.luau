@@ -1369,7 +1369,7 @@ test("bug/parser-missing-comma-after-a-pair", function()
 	eq(#query_parser("(A, B), C"), 2)
 end)
 
-known("bug/entity-edits-what-it-lists", "upstream bug: the shown name is parsed as a query", function()
+test("bug/entity-edits-what-it-lists", function()
 	local world, id = register_world()
 	local spaced, unnamed = named(world, "My Comp"), world:component()
 	local e = world:entity()

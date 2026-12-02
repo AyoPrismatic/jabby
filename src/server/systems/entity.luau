@@ -37,7 +37,7 @@ local function convert_component(world, debug, entity): string
 		local right = convert_component(world, debug, pair_second(world, entity))
 		return `({left}, {right})`
 	else
-		return world:get(entity, debug) or `${tostring(entity)}`
+		return world:get(entity, debug) or `${entity}`
 	end
 end
 
@@ -58,6 +58,8 @@ local function get_component(ctype_name: string, map_components: {[string]: numb
 		end
 		error("bad")
 	end
+
+	if map_components[ctype_name] then return map_components[ctype_name] end
 
 	local entity_to_set
 	local parse = query_parser(ctype_name)[1]
