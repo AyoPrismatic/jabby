@@ -715,6 +715,7 @@ do
 
 	local function write_low_prec_float(n: number)
 		local s = string.format("%.7g", n)
+		if vector.create(tonumber(s) :: number, 0, 0) ~= vector.create(n, 0, 0) then s = string.format("%.9g", n) end
 		write_str(s)
 		line_length += #s
 	end
@@ -818,6 +819,21 @@ do
 		end
 	end
 
+	local reserved = { ["true"] = true, ["false"] = true, ["nil"] = true }
+	local preview_only = false
+
+	--- if the text could not be read back as the same table
+	local function is_opaque(t: {[any]: any}, is_root: boolean): boolean
+		local mt = getmetatable(t :: any)
+		-- compile() gives the root its metatable back
+		if mt ~= nil and not (is_root and type(mt) == "table") then return true end
+		for key in next, t do
+			local kind = type(key)
+			if kind ~= "string" and kind ~= "number" and kind ~= "boolean" then return true end
+		end
+		return false
+	end
+
 	function display(value: Displayable, ...: unknown)
 		if max_size < pos then return end
 		if type(value) == "number" then
@@ -832,12 +848,18 @@ do
 			end
 		elseif type(value) == "table" and not cyclic_buffer[value] then
 			cyclic_buffer[value] = { ... } -- the keys that lead here, the last one first
+
+			if not preview_only and is_opaque(value, select("#", ...) == 0) then
+				write_str(to_path(false, ...))
+				return
+			end
+
 			tbs += 1
 			write_char(char("{"))
-			for index, value in value :: {[any]: any} do
+			for index, value in next, value :: {[any]: any} do
 				write_line()
 
-				if type(index) == "string" and string.match(index, "^[a-zA-Z_][a-zA-Z0-9_]*$") then
+				if type(index) == "string" and not reserved[index] and string.match(index, "^[a-zA-Z_][a-zA-Z0-9_]*$") then
 					write_str(index)
 				else
 					write_char(char("["))
@@ -900,8 +922,17 @@ do
 		elseif typeof(value) == "Enums" then
 			write_str("Enum")
 		elseif typeof(value) == "Color3" then
-			write_str("Color3.fromHex(")
-			display_string(value:ToHex())
+			if Color3.fromHex(value:ToHex()) == value then
+				write_str("Color3.fromHex(")
+				display_string(value:ToHex())
+			else
+				write_str("Color3.new(")
+				write_low_prec_float(value.R)
+				write_str(", ")
+				write_low_prec_float(value.G)
+				write_str(", ")
+				write_low_prec_float(value.B)
+			end
 			write_char(char(")"))
 		elseif typeof(value) == "Vector3" then
 			write_str("Vector3.new(")
@@ -1013,11 +1044,13 @@ do
 	output = function(value: Displayable, newlines: boolean?, preview: boolean?)
 		enable_newlines = if newlines ~= nil then newlines else true
 
+		-- an error in the last call may have left anything
 		pos = 0
 		tbs = 0
+		preview_only = preview == true
+		fatal_if_bad = preview_only
 
 		table.clear(cyclic_buffer)
-		if preview then fatal_if_bad = true end
 		display(value)
 		fatal_if_bad = false
 		return buffer.readstring(buf, 0, pos)

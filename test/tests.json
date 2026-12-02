@@ -1,7 +1,7 @@
 {
-	"passed": 66,
+	"passed": 69,
 	"failed": 0,
-	"known_failures": 16,
+	"known_failures": 13,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -67,9 +67,9 @@
 		{"id": "bug/scheduler-sends-every-frame", "status": "pass"},
 		{"id": "bug/scheduler-forgets-old-changes", "status": "pass"},
 		{"id": "bug/closed-windows-leave-no-scheduler", "status": "pass"},
-		{"id": "bug/lon-objects-are-kept", "status": "known_failure", "note": "upstream bug: tables with a metatable are rebuilt as plain tables"},
-		{"id": "bug/lon-keys", "status": "known_failure", "note": "upstream bug: keys that are not plain values change silently"},
-		{"id": "bug/lon-precision", "status": "known_failure", "note": "upstream bug: seven digits and 8 bit colours"},
+		{"id": "bug/lon-objects-are-kept", "status": "pass"},
+		{"id": "bug/lon-keys", "status": "pass"},
+		{"id": "bug/lon-precision", "status": "pass"},
 		{"id": "bug/lon-text-after-the-value", "status": "pass"},
 		{"id": "bug/lon-large-tables", "status": "known_failure", "note": "upstream bug: the text is cut at 8192 bytes without stopping"},
 		{"id": "lon/errors-leave-no-state", "status": "pass"},

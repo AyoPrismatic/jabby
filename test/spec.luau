@@ -1293,7 +1293,7 @@ test("bug/closed-windows-leave-no-scheduler", function()
 	eq(count(), before)
 end)
 
-known("bug/lon-objects-are-kept", "upstream bug: tables with a metatable are rebuilt as plain tables", function()
+test("bug/lon-objects-are-kept", function()
 	local class = { __index = {}, __iter = function()
 		return next, { z = 9 }
 	end }
@@ -1308,14 +1308,14 @@ known("bug/lon-objects-are-kept", "upstream bug: tables with a metatable are reb
 	eq(lon.output(object, false), "{ a = 1, }")
 end)
 
-known("bug/lon-keys", "upstream bug: keys that are not plain values change silently", function()
+test("bug/lon-keys", function()
 	local fn, part, key = function() end, H.instance("Part", "Some"), {}
 	local old = { x = { [fn] = 1 }, y = { [part] = 2 }, z = { [key] = 3 }, ["true"] = 4, ["nil"] = 5 }
 	deepEq(round(old), old)
 	eq(round(old).x, old.x)
 end)
 
-known("bug/lon-precision", "upstream bug: seven digits and 8 bit colours", function()
+test("bug/lon-precision", function()
 	local range = roblox.NumberRange.new(0, 16777215)
 	eq(round(range), range)
 	local color = roblox.Color3.new(0.5, 0.123, 1)
