@@ -685,7 +685,7 @@ test("bug/registry-huge-page", function()
 	eq(#columns_of(results, q)[1], 2)
 end)
 
-known("bug/registry-deleted-pair-target", "upstream bug: a misplaced parenthesis only checks the second half of a pair", function()
+test("bug/registry-deleted-pair-target", function()
 	local world, id = register_world()
 	local child, parent = named(world, "Child"), named(world, "Parent")
 	local e = world:entity()

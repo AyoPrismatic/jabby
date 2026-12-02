@@ -129,7 +129,8 @@ return function()
 	local function check_if_still_valid(world: any, entities: {any})
 		for _, id in entities do
 			if jecs.IS_PAIR(id) then
-				if not (world:contains(jecs.pair_first(world, id) and jecs.pair_second(world, id))) then
+				local first, second = jecs.pair_first(world, id), jecs.pair_second(world, id)
+				if not (first and second and world:contains(first) and world:contains(second)) then
 					return false
 				end
 			elseif not world:contains(id) then
