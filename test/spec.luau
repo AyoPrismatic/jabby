@@ -1663,7 +1663,7 @@ test("fix/watch-records-nested-runs-once", function()
 	end)
 end)
 
-known("fix/registry-refresh-after-a-delete", "found by review: a refresh forgot the rows the client still had", function()
+test("fix/registry-refresh-after-a-delete", function()
 	local world, id = register_world()
 	local value = named(world, "Value")
 	local a, b = world:entity(), world:entity()

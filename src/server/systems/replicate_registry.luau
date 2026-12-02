@@ -31,6 +31,8 @@ type Connection = {
 	upto: number,
 	--- how many rows the client has
 	rows: number,
+	--- send every cell, packets can get lost
+	resend: boolean?,
 	--- the entities of the last frame, as they were found and sorted
 	unsorted: {jecs.Entity<any>},
 	entities: {jecs.Entity<any>}
@@ -309,9 +311,7 @@ return function()
 			local query = processing_queries[query_id]
 			if not query then continue end
 			query.refresh = true
-			for _, column in query.old_columns do
-				table.clear(column)
-			end
+			query.resend = true
 		end
 
 		for incoming, query_id, state in pause_query:iter() do
@@ -463,14 +463,16 @@ return function()
 
 			-- diff the columns and replicate any new values
 			local rows = query_data.rows
+			local resend = query_data.resend
 			query_data.rows = row_entity
+			query_data.resend = false
 
 			for column = 1, math.max(#new_columns, #old_columns) do
 				for row = 1, math.max(row_entity, rows) do
 					local new_value = new_columns[column][row]
 					local old_value = old_columns[column][row]
 
-					if new_value ~= old_value or typeof(new_value) == "table" then
+					if resend or new_value ~= old_value or typeof(new_value) == "table" then
 						-- todo: improve replication of the new value
 						-- ideally, we would figure out if the value is a certain type and needs special replication
 						-- if we for example determine a value is a string, or table, we cap it at MAX_CHARACTERS
