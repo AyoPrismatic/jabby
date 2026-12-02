@@ -1114,7 +1114,7 @@ known("bug/watch-needs-permission", "upstream bug: the watch handlers never chec
 	eq(scheduler.system_watches[system], nil)
 end)
 
-known("bug/ping-drops-its-arguments", "upstream bug: ping is open to everyone, and its arguments cost time every frame", function()
+test("bug/ping-drops-its-arguments", function()
 	local ping = server.get("modules/remotes").ping
 	local seen
 	local connection = ping:connect(function(...)

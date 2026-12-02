@@ -1,7 +1,7 @@
 {
-	"passed": 53,
+	"passed": 54,
 	"failed": 0,
-	"known_failures": 29,
+	"known_failures": 28,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -56,7 +56,7 @@
 		{"id": "bug/queue-keeps-messages", "status": "pass"},
 		{"id": "bug/convert-units-tiny", "status": "pass"},
 		{"id": "bug/watch-needs-permission", "status": "known_failure", "note": "upstream bug: the watch handlers never check the sender"},
-		{"id": "bug/ping-drops-its-arguments", "status": "known_failure", "note": "upstream bug: ping is open to everyone, and its arguments cost time every frame"},
+		{"id": "bug/ping-drops-its-arguments", "status": "pass"},
 		{"id": "bug/ping-only-answers-allowed-players", "status": "known_failure", "note": "upstream bug: everybody gets an answer"},
 		{"id": "bug/scheduler-recursive-yielding-and-removed-systems", "status": "known_failure", "note": "upstream bug: one start time per system id"},
 		{"id": "bug/watch-world-registered-twice", "status": "known_failure", "note": "upstream bug: the second hook keeps the first as the original"},

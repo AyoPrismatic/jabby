@@ -54,7 +54,7 @@ else
 	folder = ReplicatedStorage:WaitForChild(NAME)
 end
 
-local function get_remote_event(name: string, unreliable: boolean?): RemoteEvent & { actor: BindableEvent, peer: RemoteEvent }
+local function get_remote_event(name: string, unreliable: boolean?): RemoteEvent & { actor: BindableEvent }
 	if RunService:IsServer() then
 		return folder:FindFirstChild(name) :: RemoteEvent & { actor: BindableEvent }
 			or (function()
@@ -70,11 +70,7 @@ local function get_remote_event(name: string, unreliable: boolean?): RemoteEvent
 				fire_actor.Name = "actor"
 				fire_actor.Parent = remote
 				
-				local peer = Instance.new("RemoteEvent")
-				peer.Name = "peer"
-				peer.Parent = remote
-
-				return remote :: RemoteEvent & { actor: BindableEvent, peer: RemoteEvent }
+				return remote :: RemoteEvent & { actor: BindableEvent }
 			end)()
 	else
 		return folder:WaitForChild(name) :: RemoteEvent & { actor: BindableEvent }
@@ -163,18 +159,19 @@ local function create_event<T...>(name: string, unreliable: boolean?, do_not_blo
 			if not do_not_block_traffic and not traffic_check.check(player, target.host) then
 				return
 			end
-	
+
 			if target.host == "server" and (target.to_vm == vm_id or target.to_vm == nil) then
 				target.host = player
-				fire(target, ...)
+				-- what everybody may send has no arguments
+				if do_not_block_traffic then fire(target) else fire(target, ...) end
 			elseif target.host ~= "server" and vm_id == MANAGER_VM then
 				local to = target.host
 				target.host = player
-				remote:FireClient(
-					to,
-					target,
-					...
-				)
+				if do_not_block_traffic then
+					remote:FireClient(to, target)
+				else
+					remote:FireClient(to, target, ...)
+				end
 			end
 		end)
 	else
