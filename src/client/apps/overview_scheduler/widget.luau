@@ -12,6 +12,7 @@ local values = vide.values
 local changed = vide.changed
 local source = vide.source
 local derive = vide.derive
+local untrack = vide.untrack
 
 type SystemId = number
 
@@ -51,16 +52,24 @@ return function(props: props)
 	
 	local sort_by = source(2)
 
-	local max_frametime = derive(function()
-		local max = 0
-		for _, frames in props.system_frames() do
+	local averages = derive(function()
+		local averages = {}
+		for id, frames in props.system_frames() do
 			local sum = 0
 
 			for _, frame in frames do
 				sum += frame.s
 			end
 
-			max = math.max(max, sum / #frames)
+			averages[id] = if #frames == 0 then 0 else sum / #frames
+		end
+		return averages
+	end)
+
+	local max_frametime = derive(function()
+		local max = 0
+		for _, average in averages() do
+			max = math.max(max, average)
 		end
 		return max
 	end)
@@ -78,19 +87,19 @@ return function(props: props)
 		local gui_state = source(Enum.GuiState.Idle)
 
 		local function frame_time()
-			local sum = 0
-			local frames = props.system_frames()[id]
+			return averages()[id] or 0
+		end
 
-			for _, frame in frames do
-				sum += frame.s
-			end
-
-			return sum / #frames
+		-- a removed system has no data anymore when its row updates for the last time
+		local last_data = untrack(props.system_data)[id]
+		local function data(): types.SystemData
+			last_data = props.system_data()[id] or last_data
+			return last_data
 		end
 
 		local b = create "ImageButton" {
 			Name = function()
-				return props.system_data()[id].name
+				return data().name
 			end,
 			Size = UDim2.new(1, 0, 0, 32),
 
@@ -108,7 +117,7 @@ return function(props: props)
 			end,
 
 			Visible = function()
-				return matches(props.system_data()[id].name, systems_query())
+				return matches(data().name, systems_query())
 			end,
 
 			changed("GuiState", gui_state),
@@ -120,7 +129,7 @@ return function(props: props)
 
 					scheduler = props.id,
 					system = id,
-					name = props.system_data()[id].name
+					name = data().name
 				})
 			end,
 
@@ -134,7 +143,8 @@ return function(props: props)
 					Position = UDim2.new(0, 0, 1, 4),
 					AnchorPoint = Vector2.new(0, 1),
 					Size = function()
-						return UDim2.new(frame_time() / max_frametime(), 0, 0, 1)
+						local max = max_frametime()
+						return UDim2.new(if max == 0 then 0 else frame_time() / max, 0, 0, 1)
 					end,
 
 					BackgroundColor3 = pebble.theme.fg_on_bg_high[0]
@@ -175,13 +185,13 @@ return function(props: props)
 			pebble.typography {
 				automaticsize = Enum.AutomaticSize.None,
 				text = function()
-					return props.system_data()[id].name
+					return data().name
 				end,
 
 				truncate = Enum.TextTruncate.SplitWord,
 				xalignment = Enum.TextXAlignment.Left,
 				disabled = function()
-					return props.system_data()[id].paused
+					return data().paused
 				end,
 
 				create "UIFlexItem" {
@@ -194,14 +204,7 @@ return function(props: props)
 			pebble.typography {
 				automaticsize = Enum.AutomaticSize.XY,
 				text = function()
-					local sum = 0
-					local frames = props.system_frames()[id]
-
-					for _, frame in frames do
-						sum += frame.s
-					end
-
-					return `{convert_units("s", sum / #frames)}`
+					return `{convert_units("s", frame_time())}`
 				end,
 
 				xalignment = Enum.TextXAlignment.Right,
@@ -259,15 +262,10 @@ return function(props: props)
 					pebble.typography {
 						text = function()
 							local run_time = 0
-							for id, frames in props.system_frames() do
-								if props.system_data()[id].paused then continue end
-								local sum = 0
-
-								for _, frame in frames do
-									sum += frame.s
-								end
-
-								run_time += sum / #frames
+							local system_data = props.system_data()
+							for id, average in averages() do
+								if not system_data[id] or system_data[id].paused then continue end
+								run_time += average
 							end
 	
 							return `Run time: {convert_units("s", run_time)}`
@@ -279,20 +277,14 @@ return function(props: props)
 							local v = {}
 	
 							local system_ids = props.system_ids()
-							local system_frames = props.system_frames()
-	
+							local system_data = props.system_data()
+							local averages = averages()
+
 							for i = 1, table.maxn(system_ids) do
 								if system_ids[i] == nil then continue end
-								if props.system_data()[i].paused then continue end
+								if not system_data[i] or system_data[i].paused then continue end
 
-								local sum = 0
-								local frames = system_frames[i]
-
-								for _, frame in frames do
-									sum += frame.s
-								end
-	
-								table.insert(v, {value = sum / #frames, color = color(i)})
+								table.insert(v, {value = averages[i] or 0, color = color(i)})
 							end
 	
 							return v

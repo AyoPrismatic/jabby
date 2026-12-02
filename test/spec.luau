@@ -951,7 +951,7 @@ test("bug/scheduler-search-with-a-broken-pattern", function()
 	end)
 end)
 
-known("bug/scheduler-systems-that-never-ran", "upstream bug: 0 / 0, the sizes and texts are NaN", function()
+test("bug/scheduler-systems-that-never-ran", function()
 	local scheduler, id = register_scheduler()
 	scheduler:register_system({ name = "idle" })
 	app("scheduler", props(id), function(window)
@@ -966,7 +966,7 @@ known("bug/scheduler-systems-that-never-ran", "upstream bug: 0 / 0, the sizes an
 	end)
 end)
 
-known("bug/scheduler-removed-system", "upstream bug: rows of a removed system index nil", function()
+test("bug/scheduler-removed-system", function()
 	local scheduler, id = register_scheduler()
 	local a = scheduler:register_system({ name = "a" })
 	scheduler:register_system({ name = "b" })

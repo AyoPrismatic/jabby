@@ -1,7 +1,7 @@
 {
-	"passed": 45,
+	"passed": 47,
 	"failed": 0,
-	"known_failures": 7,
+	"known_failures": 5,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -47,8 +47,8 @@
 		{"id": "bug/lon-shared-and-cyclic-tables", "status": "pass"},
 		{"id": "bug/parser-unfinished-relationship", "status": "pass"},
 		{"id": "bug/scheduler-search-with-a-broken-pattern", "status": "pass"},
-		{"id": "bug/scheduler-systems-that-never-ran", "status": "known_failure", "note": "upstream bug: 0 / 0, the sizes and texts are NaN"},
-		{"id": "bug/scheduler-removed-system", "status": "known_failure", "note": "upstream bug: rows of a removed system index nil"},
+		{"id": "bug/scheduler-systems-that-never-ran", "status": "pass"},
+		{"id": "bug/scheduler-removed-system", "status": "pass"},
 		{"id": "bug/scheduler-duplicate-frames", "status": "known_failure", "note": "upstream bug: a frame that arrives twice is added twice"},
 		{"id": "bug/registry-window-bad-page-numbers", "status": "known_failure", "note": "upstream bug: 0 rows or page -3 are accepted"},
 		{"id": "bug/entity-window-new-component-shows", "status": "known_failure", "note": "upstream bug: the component list isn't notified"},

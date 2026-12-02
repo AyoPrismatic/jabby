@@ -27,7 +27,8 @@ return function(props: stack_bar)
 			return create "Frame" {
 
 				Size = function()
-					return UDim2.fromScale(value().value / total(), 1)
+					local total = total()
+					return UDim2.fromScale(if total == 0 then 0 else value().value / total, 1)
 				end,
 
 				BackgroundColor3 = function() return value().color end,
