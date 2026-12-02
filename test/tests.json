@@ -1,7 +1,7 @@
 {
-	"passed": 89,
+	"passed": 90,
 	"failed": 0,
-	"known_failures": 6,
+	"known_failures": 5,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -92,7 +92,7 @@
 		{"id": "fix/watch-records-nested-runs-once", "status": "pass"},
 		{"id": "fix/registry-refresh-after-a-delete", "status": "pass"},
 		{"id": "fix/lon-protected-metatables", "status": "pass"},
-		{"id": "fix/lon-previews-are-capped", "status": "known_failure", "note": "found by review: one long value passed the limit"},
+		{"id": "fix/lon-previews-are-capped", "status": "pass"},
 		{"id": "bug/net-discovery-needs-a-permitted-side", "status": "known_failure", "note": "upstream bug: everybody can make the server and other clients work"},
 		{"id": "bug/ids-belong-to-their-player", "status": "known_failure", "note": "upstream bug: any permitted player can close or change what another one opened"},
 		{"id": "bug/entity-edits-pairs-it-lists", "status": "known_failure", "note": "upstream bug: names with spaces inside a pair are not quoted"},

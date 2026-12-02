@@ -1691,7 +1691,7 @@ test("fix/lon-protected-metatables", function()
 	eq(getmetatable(parse("{a = 2}", object)), nil)
 end)
 
-known("fix/lon-previews-are-capped", "found by review: one long value passed the limit", function()
+test("fix/lon-previews-are-capped", function()
 	eq(#lon.output({ a = string.rep("x", 25000) }, true, true) < 9000, true)
 	eq(#lon.output({ a = string.rep("x", 25000) }, true, false) > 25000, true)
 	eq(lon.output(string.rep("x", 10), true, true), '"xxxxxxxxxx"')

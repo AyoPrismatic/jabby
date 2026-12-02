@@ -846,7 +846,12 @@ do
 		if type(value) == "number" then
 			write_str(if value ~= value then "nan" else tostring(value))
 		elseif type(value) == "string" then
-			display_string(value)
+			if preview_only and #value > max_size - pos then
+				display_string(string.sub(value, 1, math.max(max_size - pos, 0)))
+				write_str("..")
+			else
+				display_string(value)
+			end
 		elseif type(value) == "boolean" then
 			if value == true then
 				write_str("true")
