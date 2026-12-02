@@ -1,7 +1,7 @@
 local RunService = game:GetService("RunService")
 
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
-local loop = require(script.Parent.Parent.Parent.modules.loop)
+local loop = require(script.Parent.Parent.scoped_loop)
 local widget = require(script.widget)
 
 local source = vide.source

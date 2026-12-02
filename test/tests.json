@@ -1,7 +1,7 @@
 {
-	"passed": 64,
+	"passed": 65,
 	"failed": 0,
-	"known_failures": 18,
+	"known_failures": 17,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -66,7 +66,7 @@
 		{"id": "bug/watch-system-that-runs-twice-a-frame", "status": "pass"},
 		{"id": "bug/scheduler-sends-every-frame", "status": "pass"},
 		{"id": "bug/scheduler-forgets-old-changes", "status": "pass"},
-		{"id": "bug/closed-windows-leave-no-scheduler", "status": "known_failure", "note": "upstream bug: every window adds its loop to the list of schedulers"},
+		{"id": "bug/closed-windows-leave-no-scheduler", "status": "pass"},
 		{"id": "bug/lon-objects-are-kept", "status": "known_failure", "note": "upstream bug: tables with a metatable are rebuilt as plain tables"},
 		{"id": "bug/lon-keys", "status": "known_failure", "note": "upstream bug: keys that are not plain values change silently"},
 		{"id": "bug/lon-precision", "status": "known_failure", "note": "upstream bug: seven digits and 8 bit colours"},

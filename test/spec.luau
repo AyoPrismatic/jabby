@@ -1277,7 +1277,7 @@ test("bug/scheduler-forgets-old-changes", function()
 	frames(1)
 end)
 
-known("bug/closed-windows-leave-no-scheduler", "upstream bug: every window adds its loop to the list of schedulers", function()
+test("bug/closed-windows-leave-no-scheduler", function()
 	local _, id = register_world()
 	local function count()
 		local n = 0

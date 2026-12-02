@@ -2,7 +2,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local RunService = game:GetService("RunService")
 
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
-local loop = require(script.Parent.Parent.Parent.modules.loop)
+local loop = require(script.Parent.Parent.scoped_loop)
 local spawn_app = require(script.Parent.Parent.spawn_app)
 local entity_widget = require(script.Parent.entity)
 local widget = require(script.widget)

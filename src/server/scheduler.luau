@@ -208,8 +208,8 @@ local function create_scheduler()
 		return watch_data
 	end
 
-	schedulers[n + 1] = scheduler
-	n = n + 1
+	n += 1
+	schedulers[n] = scheduler
 
 	return scheduler
 
