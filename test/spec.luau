@@ -740,7 +740,7 @@ test("bug/entity-unknown-inspector", function()
 	stop_inspect(inspect_id)
 end)
 
-known("bug/watch-delete-and-clear", "upstream bug: the placeholder for `no component` is read as an id", function()
+test("bug/watch-delete-and-clear", function()
 	watched(function(world, scheduler, system, get)
 		local e, f = world:entity(), world:entity()
 		scheduler:run(system, function()

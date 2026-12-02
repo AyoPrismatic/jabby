@@ -1,7 +1,7 @@
 {
-	"passed": 26,
+	"passed": 27,
 	"failed": 0,
-	"known_failures": 26,
+	"known_failures": 25,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -31,7 +31,7 @@
 		{"id": "bug/entity-edit-an-unsaved-change", "status": "pass"},
 		{"id": "bug/entity-unknown-component", "status": "pass"},
 		{"id": "bug/entity-unknown-inspector", "status": "pass"},
-		{"id": "bug/watch-delete-and-clear", "status": "known_failure", "note": "upstream bug: the placeholder for `no component` is read as an id"},
+		{"id": "bug/watch-delete-and-clear", "status": "pass"},
 		{"id": "bug/watch-unhooks-after-an-error", "status": "known_failure", "note": "upstream bug: a throwing system keeps its hooks on the world"},
 		{"id": "bug/watch-unknown-ids", "status": "pass"},
 		{"id": "bug/net-bad-targets-leave-nothing", "status": "pass"},

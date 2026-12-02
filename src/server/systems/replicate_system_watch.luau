@@ -45,18 +45,12 @@ return function()
 	end
 
 	local function send_watch_data_to(host: types.OutgoingConnector, watch_id: number, frame: number)
-		local map_worlds_to_name = {}
 		local watch = stored_watches[watch_id]
 		local data = watch and watch.watch.frames[frame]
 
 		if not data then
 			remotes.update_watch_data:fire(host, watch_id, frame, nil)
 			return
-		end
-
-		for _, world in ipairs(public) do
-			if world.world == nil then continue end
-			map_worlds_to_name[world.world] = jecs.Name
 		end
 
 		local to_send = {
@@ -67,13 +61,12 @@ return function()
 		}
 
 		for idx, ctype in to_send.component do
-			local world = data.worlds[idx]
-			to_send.component[idx] = world:get(ctype, map_worlds_to_name[world]) or ctype
+			to_send.component[idx] = if ctype == NIL then ""
+				else data.worlds[idx]:get(ctype, jecs.Name) or ctype
 		end
 
 		for idx, value in to_send.values do
-			if value == NIL then to_send.values[idx] = "" end
-			to_send.values[idx] = lon.output(value, false)
+			to_send.values[idx] = if value == NIL then "" else lon.output(value, false)
 		end
 
 		remotes.update_watch_data:fire(host, watch_id, frame, to_send :: any)
