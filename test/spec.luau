@@ -1100,7 +1100,7 @@ test("bug/convert-units-tiny", function()
 	eq(type(convert("s", 1e20)), "string")
 end)
 
-known("bug/watch-needs-permission", "upstream bug: the watch handlers never check the sender", function()
+test("bug/watch-needs-permission", function()
 	local folder = H.services.ReplicatedStorage.JABBY_REMOTES
 	local scheduler = client.jabby.scheduler.create()
 	client.jabby.register({ name = "client", applet = client.jabby.applets.scheduler, configuration = { scheduler = scheduler } })

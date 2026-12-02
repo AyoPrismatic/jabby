@@ -223,6 +223,7 @@ return function()
 		end
 
 		for incoming, query_id in disconnect_query:iter() do
+			if not traffic_check.check_no_wl(incoming.host) then continue end
 			processing_queries[query_id] = nil
 		end
 		

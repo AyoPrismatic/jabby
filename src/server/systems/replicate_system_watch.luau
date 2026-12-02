@@ -26,6 +26,7 @@ local lon = require(script.Parent.Parent.Parent.modules.lon)
 local queue = require(script.Parent.Parent.Parent.modules.queue)
 local remotes = require(script.Parent.Parent.Parent.modules.remotes)
 local reverse_connector = require(script.Parent.Parent.Parent.modules.reverse_connector)
+local traffic_check = require(script.Parent.Parent.Parent.modules.traffic_check)
 local types = require(script.Parent.Parent.Parent.modules.types)
 local public = require(script.Parent.Parent.public)
 local watch = require(script.Parent.Parent.watch)
@@ -120,9 +121,14 @@ return function()
 	local player_removing = queue(Players.PlayerRemoving)
 	-- local set_lon_enabled = queue(remotes.set_lon_enabled)
 
+	local function allowed(from: types.IncomingConnector)
+		return traffic_check.check_no_wl(from.host)
+	end
+
 	return function()
 
 		for from, scheduler_id, system, watch_id in request_create_watch:iter() do
+			if not allowed(from) then continue end
 			local scheduler = public[scheduler_id]
 
 			if scheduler == nil or scheduler.class_name ~= "Scheduler" then continue end
@@ -133,14 +139,17 @@ return function()
 		end
 
 		for from, watch_id in request_stop_watch:iter() do
+			if not allowed(from) then continue end
 			stop_record_watch(watch_id)
 		end
 
 		for from, watch_id in request_remove_watch:iter() do
+			if not allowed(from) then continue end
 			remove_watch_id(watch_id)
 		end
 
 		for from, watch_id, frame in request_watch_data:iter() do
+			if not allowed(from) then continue end
 			send_watch_data_to(
 				reverse_connector(from),
 				watch_id,
@@ -149,14 +158,17 @@ return function()
 		end
 
 		for from, watch_id in request_record_watch:iter() do
+			if not allowed(from) then continue end
 			start_record_watch(watch_id)
 		end
 
 		for from, watch_id in request_connect_watch:iter() do
+			if not allowed(from) then continue end
 			connect_watch(reverse_connector(from), watch_id)
 		end
 
 		for from, watch_id in request_disconnect_watch:iter() do
+			if not allowed(from) then continue end
 			disconnect_watch(from, watch_id)
 		end
 
