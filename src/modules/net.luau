@@ -156,7 +156,15 @@ local function create_event<T...>(name: string, unreliable: boolean?, do_not_blo
 			if not tincoming_connector(target) then return end
 
 			--- check if the player is allowed to send this
-			if not do_not_block_traffic and not traffic_check.check(player, target.host) then
+			if do_not_block_traffic then
+				-- anybody may answer a player who can use jabby
+				if
+					not traffic_check.can_use_jabby(player)
+					and (target.host == "server" or not traffic_check.can_use_jabby(target.host))
+				then
+					return
+				end
+			elseif not traffic_check.check(player, target.host) then
 				return
 			end
 

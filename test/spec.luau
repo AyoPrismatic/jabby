@@ -1697,7 +1697,7 @@ test("fix/lon-previews-are-capped", function()
 	eq(lon.output(string.rep("x", 10), true, true), '"xxxxxxxxxx"')
 end)
 
-known("bug/net-discovery-needs-a-permitted-side", "upstream bug: everybody can make the server and other clients work", function()
+test("bug/net-discovery-needs-a-permitted-side", function()
 	local other, third = H.player("Other"), H.player("Third")
 	local ping = H.services.ReplicatedStorage.JABBY_REMOTES.ping
 	local function relayed(from, to)
