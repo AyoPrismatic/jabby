@@ -1,7 +1,7 @@
 {
-	"passed": 57,
+	"passed": 58,
 	"failed": 0,
-	"known_failures": 25,
+	"known_failures": 24,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -59,7 +59,7 @@
 		{"id": "bug/ping-drops-its-arguments", "status": "pass"},
 		{"id": "bug/ping-only-answers-allowed-players", "status": "pass"},
 		{"id": "bug/scheduler-recursive-yielding-and-removed-systems", "status": "pass"},
-		{"id": "bug/watch-world-registered-twice", "status": "known_failure", "note": "upstream bug: the second hook keeps the first as the original"},
+		{"id": "bug/watch-world-registered-twice", "status": "pass"},
 		{"id": "bug/watch-set-nil", "status": "known_failure", "note": "upstream bug: table.insert(t, nil) shifts the values after it"},
 		{"id": "bug/watch-pairs-have-names", "status": "known_failure", "note": "upstream bug: a pair is shown as its raw number"},
 		{"id": "bug/watch-start-and-stop-in-one-frame", "status": "known_failure", "note": "upstream bug: stops are handled before starts"},

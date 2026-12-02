@@ -6,7 +6,7 @@ local function i_hook_onto(key: string, hooks: {(...any) -> ()})
 	local to_unhook = {}
 	for _, world_data in ipairs(public) do
 		local world = world_data.world
-		if not world then continue end
+		if not world or to_unhook[world] then continue end
 
 		local method: any = world[key]
 

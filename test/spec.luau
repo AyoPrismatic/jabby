@@ -1161,7 +1161,7 @@ test("bug/scheduler-recursive-yielding-and-removed-systems", function()
 	eq(scheduler.system_frames[a], nil)
 end)
 
-known("bug/watch-world-registered-twice", "upstream bug: the second hook keeps the first as the original", function()
+test("bug/watch-world-registered-twice", function()
 	local world = register_world()
 	register_world({ world = world })
 	local scheduler, id = register_scheduler()
