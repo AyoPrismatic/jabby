@@ -978,7 +978,7 @@ test("bug/scheduler-removed-system", function()
 	end)
 end)
 
-known("bug/scheduler-duplicate-frames", "upstream bug: a frame that arrives twice is added twice", function()
+test("bug/scheduler-duplicate-frames", function()
 	local frames_source = client.vide.source({ {} })
 	local get = client.get("client/apps/overview_scheduler/systems/get_scheduler_data")
 	local context = {

@@ -1,7 +1,7 @@
 {
-	"passed": 47,
+	"passed": 48,
 	"failed": 0,
-	"known_failures": 5,
+	"known_failures": 4,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -49,7 +49,7 @@
 		{"id": "bug/scheduler-search-with-a-broken-pattern", "status": "pass"},
 		{"id": "bug/scheduler-systems-that-never-ran", "status": "pass"},
 		{"id": "bug/scheduler-removed-system", "status": "pass"},
-		{"id": "bug/scheduler-duplicate-frames", "status": "known_failure", "note": "upstream bug: a frame that arrives twice is added twice"},
+		{"id": "bug/scheduler-duplicate-frames", "status": "pass"},
 		{"id": "bug/registry-window-bad-page-numbers", "status": "known_failure", "note": "upstream bug: 0 rows or page -3 are accepted"},
 		{"id": "bug/entity-window-new-component-shows", "status": "known_failure", "note": "upstream bug: the component list isn't notified"},
 		{"id": "bug/entity-window-deletes-once", "status": "known_failure", "note": "upstream bug: the delete message is sent every frame"},

@@ -78,7 +78,7 @@ return function(context: context)
 
 				--- since it's unreliable we have to constantly check if we arent out of order
 				for i, frame in frames do
-					if frame.i == f then frames[i] = f_data; continue end
+					if frame.i == f then frames[i] = f_data; added = true; break end
 					if frame.i > f then continue end
 					table.insert(frames, i, f_data)
 					table.remove(frames, MAX_BUFFER_SIZE + 1)
@@ -86,7 +86,7 @@ return function(context: context)
 					break
 				end
 
-				if #frames <= MAX_BUFFER_SIZE and added == false then
+				if #frames < MAX_BUFFER_SIZE and added == false then
 					table.insert(frames, f_data)
 				end
 				
