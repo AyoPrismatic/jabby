@@ -754,7 +754,7 @@ test("bug/watch-delete-and-clear", function()
 	end)
 end)
 
-known("bug/watch-unhooks-after-an-error", "upstream bug: a throwing system keeps its hooks on the world", function()
+test("bug/watch-unhooks-after-an-error", function()
 	watched(function(world, scheduler, system, get)
 		local e = world:entity()
 		local tag = tagged(world, "Tag")

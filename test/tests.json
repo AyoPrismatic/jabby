@@ -1,7 +1,7 @@
 {
-	"passed": 27,
+	"passed": 28,
 	"failed": 0,
-	"known_failures": 25,
+	"known_failures": 24,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -32,7 +32,7 @@
 		{"id": "bug/entity-unknown-component", "status": "pass"},
 		{"id": "bug/entity-unknown-inspector", "status": "pass"},
 		{"id": "bug/watch-delete-and-clear", "status": "pass"},
-		{"id": "bug/watch-unhooks-after-an-error", "status": "known_failure", "note": "upstream bug: a throwing system keeps its hooks on the world"},
+		{"id": "bug/watch-unhooks-after-an-error", "status": "pass"},
 		{"id": "bug/watch-unknown-ids", "status": "pass"},
 		{"id": "bug/net-bad-targets-leave-nothing", "status": "pass"},
 		{"id": "bug/net-departed-players", "status": "known_failure", "note": "upstream bug: queries, inspectors, schedulers and watches of players who left run forever"},

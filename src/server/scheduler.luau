@@ -45,6 +45,16 @@ local function create_scheduler()
 
 	}
 
+	--- the watches of systems that are running, or that errored
+	local unfinished: {[SystemId]: () -> ()} = {}
+
+	local function STOP_UNFINISHED(id: SystemId)
+		local stop = unfinished[id]
+		if not stop then return end
+		unfinished[id] = nil
+		stop()
+	end
+
 	local function ENABLE_WATCHES(id: SystemId)
 		local watches = scheduler.system_watches[id]
 		local cleanup = {}
@@ -100,6 +110,7 @@ local function create_scheduler()
 	end
 
 	function scheduler:remove_system(id: SystemId)
+		STOP_UNFINISHED(id)
 		scheduler.valid_system_ids[id] = nil
 		scheduler.system_data[id] = nil
 		scheduler.system_frames[id] = nil
@@ -154,7 +165,9 @@ local function create_scheduler()
 		local cleanup_watches = unit
 
 		if watches then
+			STOP_UNFINISHED(id)
 			cleanup_watches = ENABLE_WATCHES(id)
+			unfinished[id] = cleanup_watches
 		end
 
 		scheduler:_mark_system_frame_start(id)
@@ -162,6 +175,7 @@ local function create_scheduler()
 		scheduler:_mark_system_frame_end(id)
 
 		cleanup_watches()
+		unfinished[id] = nil
 	end
 
 	function scheduler:create_watch_for_system(id: SystemId)
@@ -172,8 +186,14 @@ local function create_scheduler()
 		scheduler.system_watches[id] = scheduler.system_watches[id] or {} :: never
 
 		local function untrack()
-			local idx = table.find(scheduler.system_watches[id], watch_data)
-			table.remove(scheduler.system_watches[id], idx)
+			local watches = scheduler.system_watches[id]
+			local idx = watches and table.find(watches, watch_data)
+			if not idx then return end
+			table.remove(watches, idx)
+			if #watches == 0 then
+				STOP_UNFINISHED(id)
+				scheduler.system_watches[id] = nil
+			end
 		end
 
 		watch_data = {active = false, watch = new_watch, untrack = untrack}
