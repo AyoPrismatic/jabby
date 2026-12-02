@@ -22,18 +22,18 @@ do
 		columns: Array<Array<unknown>>,
 	}
 
+	local columns_mt = {
+		__index = function(columns: Array<Array<unknown>>, idx: number)
+			columns[idx] = {}
+			return columns[idx]
+		end,
+	}
+
 	function Queue.new<T...>(): Queue<T...>
 		local self: _Queue = setmetatable({
 			size = 0,
-			columns = {},
+			columns = setmetatable({}, columns_mt),
 		}, Queue) :: any
-
-		setmetatable(self.columns, {
-			__index = function(columns: Array<Array<unknown>>, idx: number)
-				columns[idx] = {}
-				return columns[idx]
-			end,
-		})
 
 		return self :: Queue<T...>
 	end
@@ -58,28 +58,37 @@ do
 		end
 	end
 
+	local function empty()
+		return nil
+	end
+
 	local function iter(self: _Queue)
-		local columns = self.columns
 		local n = self.size
+		if n == 0 then return empty :: never end
+
+		local columns = self.columns
+		local width = #columns
 		local i = 0
 
-		if #columns <= 1 then
+		-- what is added from here on is for the next iteration
+		self.columns = setmetatable({}, columns_mt) :: never
+		self.size = 0
+
+		if width == 1 then
 			local column = columns[1]
 			return function()
 				i += 1
-				local value = column[i]
-				if i == n then self:clear() end
-				return value
+				return column[i]
 			end
 		else
-			local tuple = table.create(#columns)
+			local tuple = table.create(width)
 			return function()
 				i += 1
-				for ci, column in next, columns do
-					tuple[ci] = column[i]
+				if i > n then return nil end
+				for ci = 1, width do
+					tuple[ci] = columns[ci][i]
 				end
-				if i == n then self:clear() end
-				return unpack(tuple)
+				return unpack(tuple, 1, width)
 			end
 		end
 	end

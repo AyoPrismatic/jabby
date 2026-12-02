@@ -1061,7 +1061,7 @@ known("bug/entity-window-deletes-once", "upstream bug: the delete message is sen
 	eq(sent, 1)
 end)
 
-known("bug/queue-keeps-messages", "upstream bug: messages added while iterating are cleared, nil arguments cut the rest off", function()
+test("bug/queue-keeps-messages", function()
 	local queue = server.get("modules/queue")()
 	queue:add(1, nil, "x", nil, "y")
 	queue:add(2)

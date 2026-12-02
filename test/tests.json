@@ -1,7 +1,7 @@
 {
-	"passed": 18,
+	"passed": 19,
 	"failed": 0,
-	"known_failures": 34,
+	"known_failures": 33,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -53,7 +53,7 @@
 		{"id": "bug/registry-window-bad-page-numbers", "status": "known_failure", "note": "upstream bug: 0 rows or page -3 are accepted"},
 		{"id": "bug/entity-window-new-component-shows", "status": "known_failure", "note": "upstream bug: the component list isn't notified"},
 		{"id": "bug/entity-window-deletes-once", "status": "known_failure", "note": "upstream bug: the delete message is sent every frame"},
-		{"id": "bug/queue-keeps-messages", "status": "known_failure", "note": "upstream bug: messages added while iterating are cleared, nil arguments cut the rest off"},
+		{"id": "bug/queue-keeps-messages", "status": "pass"},
 		{"id": "bug/convert-units-tiny", "status": "known_failure", "note": "upstream bug: below 1e-12 there is no prefix"}
 	]
 }
