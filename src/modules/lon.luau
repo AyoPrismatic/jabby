@@ -1068,6 +1068,12 @@ return {
 			recurse(nodes)
 		end
 
+		local old = variables and variables.old
+		local old_mt = if type(old) == "table" then getmetatable(old) else nil
+		if type(nodes) == "table" and type(old_mt) == "table" and getmetatable(nodes) == nil then
+			setmetatable(nodes, old_mt)
+		end
+
 		return nodes
 	end,
 	output = output
