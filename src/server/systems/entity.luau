@@ -141,7 +141,9 @@ return function()
 				new_values = {},
 				old_values = {},
 				--- the texts the client has
-				sent = {}
+				sent = {},
+				--- the components behind the names the client has
+				names = {}
 			}
 		end
 
@@ -182,7 +184,10 @@ return function()
 				map_components[name] = id
 			end
 
-			local ok, component = pcall(get_component, name, map_components)
+			local ok, component = true, inspect_data.names[name]
+			if not component then
+				ok, component = pcall(get_component, name, map_components)
+			end
 
 			if component and ok then
 				remotes.return_component:fire(to, inspect_id, name, lon.output(world:get(entity, component), true, false))
@@ -207,7 +212,10 @@ return function()
 			for ctype_name, value in changes do
 
 				-- get the component we need to set
-				local ok, entity_to_set = pcall(get_component, ctype_name, map_components)
+				local ok, entity_to_set = true, inspect_data.names[ctype_name]
+				if not entity_to_set then
+					ok, entity_to_set = pcall(get_component, ctype_name, map_components)
+				end
 
 				if not ok then
 					warn("attempted to set", ctype_name, "to", value)
@@ -274,6 +282,7 @@ return function()
 
 			for _, component in components do
 				local name = convert_component(world, jecs.Name, component)
+				inspector_data.names[name] = component
 				local is_tag = is_tag(component)
 
 				if is_tag then

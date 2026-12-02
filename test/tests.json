@@ -1,7 +1,7 @@
 {
-	"passed": 92,
+	"passed": 93,
 	"failed": 0,
-	"known_failures": 3,
+	"known_failures": 2,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -95,7 +95,7 @@
 		{"id": "fix/lon-previews-are-capped", "status": "pass"},
 		{"id": "bug/net-discovery-needs-a-permitted-side", "status": "pass"},
 		{"id": "bug/ids-belong-to-their-player", "status": "pass"},
-		{"id": "bug/entity-edits-pairs-it-lists", "status": "known_failure", "note": "upstream bug: names with spaces inside a pair are not quoted"},
+		{"id": "bug/entity-edits-pairs-it-lists", "status": "pass"},
 		{"id": "bug/lon-physics-parameters-are-kept", "status": "known_failure", "note": "upstream bug: filters and IgnoreWater are lost"},
 		{"id": "bug/registry-window-late-packets", "status": "known_failure", "note": "upstream bug: an older packet can overwrite a newer cell"}
 	]

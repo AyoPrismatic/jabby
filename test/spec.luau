@@ -1762,7 +1762,7 @@ test("bug/ids-belong-to-their-player", function()
 	frames(1)
 end)
 
-known("bug/entity-edits-pairs-it-lists", "upstream bug: names with spaces inside a pair are not quoted", function()
+test("bug/entity-edits-pairs-it-lists", function()
 	local world, id = register_world()
 	local relation, target = named(world, "Has space"), tagged(world, "Target")
 	local e = world:entity()
