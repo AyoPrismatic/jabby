@@ -1614,7 +1614,7 @@ test("bug/scheduler-announces-systems-without-settings", function()
 	frames(1)
 end)
 
-known("bug/registry-two-windows-pick", "upstream bug: both windows use one input action, closing one unbinds the other", function()
+test("bug/registry-two-windows-pick", function()
 	local world, id = register_world()
 	local _ = world
 	local function pick(window)

@@ -22,7 +22,12 @@ type props = {
 	id: number
 }
 
+local windows = 0
+
 function overview_query.mount(props: props, destroy: () -> ())
+
+	windows += 1
+	local window_id = windows
 
 	-- the entity id
 	local current_entity = source(nil)
@@ -105,7 +110,7 @@ function overview_query.mount(props: props, destroy: () -> ())
 
 	effect(function()
 		local picking = enable_pick()
-		local key = `select entity:{props.host} {props.vm} {props.id}`
+		local key = `select entity:{props.host} {props.vm} {props.id} {window_id}`
 
 		if not picking then
 			current_entity(nil)
