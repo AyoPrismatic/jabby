@@ -1,7 +1,7 @@
 {
-	"passed": 70,
+	"passed": 72,
 	"failed": 0,
-	"known_failures": 12,
+	"known_failures": 10,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -73,8 +73,8 @@
 		{"id": "bug/lon-text-after-the-value", "status": "pass"},
 		{"id": "bug/lon-large-tables", "status": "pass"},
 		{"id": "lon/errors-leave-no-state", "status": "pass"},
-		{"id": "bug/parser-names-with-digits", "status": "known_failure", "note": "upstream bug: identifiers have no digits, the docs say alphanumeric"},
-		{"id": "bug/parser-missing-comma-after-a-pair", "status": "known_failure", "note": "upstream bug: the pair is dropped"},
+		{"id": "bug/parser-names-with-digits", "status": "pass"},
+		{"id": "bug/parser-missing-comma-after-a-pair", "status": "pass"},
 		{"id": "bug/entity-edits-what-it-lists", "status": "known_failure", "note": "upstream bug: the shown name is parsed as a query"},
 		{"id": "bug/one-bad-message-does-not-stop-the-rest", "status": "known_failure", "note": "upstream bug: a stored bad value errors every frame"},
 		{"id": "bug/loop-isolates-systems", "status": "known_failure", "note": "upstream bug: one error stops all later systems of that frame"},

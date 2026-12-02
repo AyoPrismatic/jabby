@@ -106,7 +106,7 @@ local function lex(source: string): Stream
 	end
 
 	local function is_identifier(char: string)
-		return not not string.match(char, "[%a_:%.]")
+		return not not string.match(char, "[%w_:%.]")
 	end
 	
 	local function is_op_char(char: string)
@@ -339,6 +339,8 @@ local function parse(input: string): {PureComponent | Relationship}
 						left = left :: any,
 						right = right :: any
 					}}
+					local after = lexer.peek(2)
+					if after.type ~= "eof" and after.s ~= "," and after.s ~= ";" then lexer.croak("expected , or ;") end
 
 					should_query = true
 					should_exclude = false
@@ -353,6 +355,7 @@ local function parse(input: string): {PureComponent | Relationship}
 					continue
 				end
 
+				if #components > 1 then lexer.croak("expected , or ;") end
 				local ctype = table.remove(components)
 				if ctype == nil then
 					lexer.croak("no component provided")
@@ -390,6 +393,8 @@ local function parse(input: string): {PureComponent | Relationship}
 	end
 
 	if should_relationship then lexer.croak("missing )") end
+	if interpret_pointer or not should_query and #components == 0 then lexer.croak("expected a component") end
+	if #components > 1 then lexer.croak("expected , or ;") end
 
 	table.insert(result, table.remove(components) :: any)
 

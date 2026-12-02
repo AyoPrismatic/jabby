@@ -1355,12 +1355,12 @@ test("lon/errors-leave-no-state", function()
 	deepEq(round(old), old)
 end)
 
-known("bug/parser-names-with-digits", "upstream bug: identifiers have no digits, the docs say alphanumeric", function()
+test("bug/parser-names-with-digits", function()
 	eq(query_parser("Position2D")[1].value.name, "Position2D")
 	eq(query_parser("A1, #B2")[2].value.name, "B2")
 end)
 
-known("bug/parser-missing-comma-after-a-pair", "upstream bug: the pair is dropped", function()
+test("bug/parser-missing-comma-after-a-pair", function()
 	for _, text in { "(A, B) C", "(A, B) !C", "A, (B, C) D", "A, $", "A, #", "!" } do
 		throws(function()
 			query_parser(text)
