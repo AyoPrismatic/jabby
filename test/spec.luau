@@ -920,7 +920,7 @@ test("bug/lon-a-typo-does-not-remove", function()
 	eq(parse("old"), nil)
 end)
 
-known("bug/lon-shared-and-cyclic-tables", "upstream bug: only a direct child can point back, and to the wrong table", function()
+test("bug/lon-shared-and-cyclic-tables", function()
 	local shared = { x = 1 }
 	local value = round({ a = shared, b = { c = shared } })
 	deepEq(value, { a = { x = 1 }, b = { c = { x = 1 } } })

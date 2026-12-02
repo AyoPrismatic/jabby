@@ -761,14 +761,13 @@ do
 			local old_buf = buf
 			buf = temp_input
 
-			for i = len, 2, -1 do
+			for i = len, 1, -1 do
 				pos = 0
 				tbs = 0
 
-				local d = len - i
-				display(select(i, ...))
+				display((select(i, ...)))
 
-				input[d] = buffer.readstring(temp_input, 0, pos)
+				input[len - i + 1] = buffer.readstring(buf, 0, pos)
 			end
 
 			pos = old_pos
@@ -791,8 +790,8 @@ do
 				tbs = 0
 
 				local d = len - i
-				display(select(i, ...))
-				input[d + 1] = `[{buffer.readstring(temp_input, 0, pos)}]`
+				display((select(i, ...)))
+				input[d + 1] = `[{buffer.readstring(buf, 0, pos)}]`
 			end
 
 			pos = old_pos
@@ -818,7 +817,7 @@ do
 				write_str("false")
 			end
 		elseif type(value) == "table" and not cyclic_buffer[value] then
-			cyclic_buffer[value] = true
+			cyclic_buffer[value] = { ... } -- the keys that lead here, the last one first
 			tbs += 1
 			write_char(char("{"))
 			for index, value in value :: {[any]: any} do
@@ -850,7 +849,7 @@ do
 			if fatal_if_bad then 
 				write_str("*cannot display table due to cyclic dependency*")
 			else
-				write_str(to_path(true, ...))
+				write_str(to_path(true, unpack(cyclic_buffer[value])))
 			end
 		elseif type(value) == "nil" then
 			write_str("nil")
