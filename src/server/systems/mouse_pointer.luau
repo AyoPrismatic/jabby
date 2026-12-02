@@ -178,8 +178,9 @@ return function()
 			if world_data.get_entity_from_part == nil then
 				entity = world_data.entities[part]
 
-				while entity == nil and part.Parent ~= game do
-					part, entity = part.Parent, world_data.entities[part]
+				while entity == nil and part.Parent and part.Parent ~= game do
+					part = part.Parent
+					entity = world_data.entities[part]
 				end
 			else
 				entity, part = world_data.get_entity_from_part(part)

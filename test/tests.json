@@ -1,7 +1,7 @@
 {
-	"passed": 29,
+	"passed": 30,
 	"failed": 0,
-	"known_failures": 23,
+	"known_failures": 22,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -38,7 +38,7 @@
 		{"id": "bug/net-departed-players", "status": "pass"},
 		{"id": "bug/home-updates-once-per-client", "status": "pass"},
 		{"id": "bug/closed-windows-stop-listening", "status": "pass"},
-		{"id": "bug/pick-highlights-the-registered-part", "status": "known_failure", "note": "upstream bug: the part moves one parent too far"},
+		{"id": "bug/pick-highlights-the-registered-part", "status": "pass"},
 		{"id": "bug/lon-strings-survive", "status": "known_failure", "note": "upstream bug: the backslash itself is unescaped, not the character after it"},
 		{"id": "bug/lon-nested-calls", "status": "known_failure", "note": "upstream bug: all calls share one argument table"},
 		{"id": "bug/lon-numbers", "status": "known_failure", "note": "upstream bug: exponents with a sign can't be read, inf and nan remove the component"},

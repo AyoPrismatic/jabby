@@ -863,7 +863,7 @@ test("bug/closed-windows-stop-listening", function()
 	eq(kept, nil)
 end)
 
-known("bug/pick-highlights-the-registered-part", "upstream bug: the part moves one parent too far", function()
+test("bug/pick-highlights-the-registered-part", function()
 	local part = H.instance("Model", "Target", H.services.Workspace)
 	local child = H.instance("Part", "Child", part)
 	local world = jecs.world()
