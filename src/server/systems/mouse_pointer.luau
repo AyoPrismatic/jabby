@@ -149,6 +149,7 @@ return function()
 			local world_data: types.World = public[world_id]
 			if not world_data or world_data.class_name ~= "World" then continue end
 			if world_data.entities == nil and world_data.get_entity_from_part == nil then continue end
+			if typeof(pos) ~= "Vector3" or typeof(dir) ~= "Vector3" then continue end
 
 			local world = world_data.world
 			local outgoing = reverse_connector(incoming)

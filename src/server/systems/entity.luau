@@ -123,6 +123,7 @@ return function()
 
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			if not world or world.class_name ~= "World" then continue end
+			if type(entity) ~= "number" then continue end
 
 			inspectors[inspect_id] = {
 				outgoing = outgoing,
@@ -154,7 +155,7 @@ return function()
 		for incoming, inspect_id, settings in update_inspect_settings:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local inspect_data = inspectors[inspect_id]
-			if not inspect_data then continue end
+			if not inspect_data or type(settings) ~= "table" then continue end
 			inspect_data.paused = settings.paused
 		end
 
@@ -184,7 +185,7 @@ return function()
 		for incoming, inspect_id, changes in update_entity:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local inspect_data = inspectors[inspect_id]
-			if not inspect_data then continue end
+			if not inspect_data or type(changes) ~= "table" then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world
 			local entity = inspect_data.entity
