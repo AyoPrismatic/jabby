@@ -1092,7 +1092,7 @@ test("bug/queue-keeps-messages", function()
 	eq(#queue, 0, "an error doesn't repeat the messages")
 end)
 
-known("bug/convert-units-tiny", "upstream bug: below 1e-12 there is no prefix", function()
+test("bug/convert-units-tiny", function()
 	local convert = client.get("modules/convert_units")
 	eq(convert("s", 0.0015), "1.5ms")
 	eq(convert("s", 0), "0 s")

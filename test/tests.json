@@ -1,7 +1,7 @@
 {
-	"passed": 51,
+	"passed": 52,
 	"failed": 0,
-	"known_failures": 1,
+	"known_failures": 0,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -54,6 +54,6 @@
 		{"id": "bug/entity-window-new-component-shows", "status": "pass"},
 		{"id": "bug/entity-window-deletes-once", "status": "pass"},
 		{"id": "bug/queue-keeps-messages", "status": "pass"},
-		{"id": "bug/convert-units-tiny", "status": "known_failure", "note": "upstream bug: below 1e-12 there is no prefix"}
+		{"id": "bug/convert-units-tiny", "status": "pass"}
 	]
 }
