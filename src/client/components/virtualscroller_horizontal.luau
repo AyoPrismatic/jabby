@@ -114,7 +114,7 @@ return function(props: props)
 						table.remove(sources, i)
 					end
 					unused[i] = nil
-					if #sources < total_required then break end
+					if #sources <= total_required then break end
 				end
 				items(sources)
 			end
@@ -148,7 +148,7 @@ return function(props: props)
 				Name = index,
 
 				Position = function()
-					if index() == -1 then UDim2.fromOffset(0, -1000) end
+					if index() == -1 then return UDim2.fromOffset(0, -1000) end
 					return UDim2.fromOffset(
 						(item_size + separator_size) * (index() - 1),
 						0

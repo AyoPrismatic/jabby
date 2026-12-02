@@ -1563,4 +1563,43 @@ test("bug/spawn-app-returns-its-closer", function()
 	eq(gui:FindFirstChild("Home"), nil)
 end)
 
+test("bug/horizontal-scroller-unused-columns", function()
+	local scroller = client.get("client/components/virtualscroller_horizontal")
+	local max_items = client.vide.source(1000)
+	local destroy, frame = client.vide.root(function()
+		return scroller({
+			item = function(index)
+				return client.vide.create("TextLabel")({
+					Text = function()
+						return tostring(index())
+					end,
+				})
+			end,
+			item_size = 10,
+			max_items = max_items,
+		})
+	end)
+	local function columns()
+		local list = {}
+		for _, child in frame:GetChildren() do
+			if child:FindFirstChild("Item") then
+				table.insert(list, child)
+			end
+		end
+		return list
+	end
+	frame.AbsoluteSize = Vector2.new(400, 50)
+	frame.AbsoluteSize = Vector2.new(200, 50)
+	eq(#columns(), 28)
+	max_items(2)
+	local parked = 0
+	for _, column in columns() do
+		if column.Position.Y.Offset == -1000 then
+			parked += 1
+		end
+	end
+	eq(parked, 26)
+	destroy()
+end)
+
 H.finish("test/tests.json")
