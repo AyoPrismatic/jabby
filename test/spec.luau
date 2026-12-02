@@ -1512,7 +1512,7 @@ test("bug/registry-window-new-query-starts-at-page-1", function()
 	end)
 end)
 
-known("bug/entity-window-late-reply", "upstream bug: a reply for another component lands in the open editor", function()
+test("bug/entity-window-late-reply", function()
 	local world, id = register_world()
 	local e = world:entity()
 	table.clear(H.remoteLog)

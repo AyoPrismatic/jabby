@@ -76,7 +76,8 @@ return function(props: props)
 	vide.cleanup(remotes.return_component:connect(function(from, inspect, component, value)
 		if props.host ~= from.host then return end
 		if props.inspect_id ~= inspect then return end
-		
+		if editing() ~= component then return end
+
 		local current_value = props.changes()[component]
 
 		if current_value then

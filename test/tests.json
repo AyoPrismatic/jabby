@@ -1,7 +1,7 @@
 {
-	"passed": 79,
+	"passed": 80,
 	"failed": 0,
-	"known_failures": 3,
+	"known_failures": 2,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -82,7 +82,7 @@
 		{"id": "bug/registry-refresh-sends-everything", "status": "pass"},
 		{"id": "bug/registry-window-pick-off", "status": "pass"},
 		{"id": "bug/registry-window-new-query-starts-at-page-1", "status": "pass"},
-		{"id": "bug/entity-window-late-reply", "status": "known_failure", "note": "upstream bug: a reply for another component lands in the open editor"},
+		{"id": "bug/entity-window-late-reply", "status": "pass"},
 		{"id": "bug/entity-window-cancelled-addition", "status": "known_failure", "note": "upstream bug: the row of a cancelled addition stays"},
 		{"id": "bug/spawn-app-returns-its-closer", "status": "known_failure", "note": "upstream bug: vide.root returns its own destroy first"}
 	]
