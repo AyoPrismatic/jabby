@@ -555,8 +555,6 @@ local function parse(source: string)
 
 end
 
-local tuple = {}
-
 local lon_vars = {
 
 	Vector3 = Vector3,
@@ -609,11 +607,13 @@ local function compile(node: Node): any
 	elseif node.type == "index" then
 		return compile(node.value)[compile(node.key)]
 	elseif node.type == "functioncall" then
+		local tuple = {}
 		for i = 1, #node.args do
 			tuple[i] = compile(node.args[i])
 		end
 		return compile(node.value)(unpack(tuple, 1, #node.args))
 	elseif node.type == "methodcall" then
+		local tuple = {}
 		for i = 1, #node.args do
 			tuple[i] = compile(node.args[i])
 		end

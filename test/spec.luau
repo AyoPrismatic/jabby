@@ -885,7 +885,7 @@ test("bug/lon-strings-survive", function()
 	eq(query_parser([["a\"b"]])[1].value.name, 'a"b')
 end)
 
-known("bug/lon-nested-calls", "upstream bug: all calls share one argument table", function()
+test("bug/lon-nested-calls", function()
 	local a, b = Vector3.new(1, 2, 3), Vector3.new(4, 5, 6)
 	client.get("modules/lon")
 	local value = parse("{Vector3.new(1, 2, 3), NumberRange.new(1, 2)}")
