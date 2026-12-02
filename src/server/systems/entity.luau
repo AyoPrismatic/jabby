@@ -1,3 +1,5 @@
+local Players = game:GetService("Players")
+
 local jecs = require(script.Parent.Parent.Parent.Parent.jecs)
 local lon = require(script.Parent.Parent.Parent.modules.lon)
 local queue = require(script.Parent.Parent.Parent.modules.queue)
@@ -88,6 +90,7 @@ return function()
 
 	local get_entity_component = queue(remotes.get_component)
 	local validate_entity = queue(remotes.validate_entity_component)
+	local player_removing = queue(Players.PlayerRemoving)
 
 	local inspectors = {}
 	
@@ -231,6 +234,12 @@ return function()
 				else
 					world:set(entity, entity_to_set, data)
 				end
+			end
+		end
+
+		for player in player_removing:iter() do
+			for inspect_id, inspector_data in inspectors do
+				if inspector_data.outgoing.host == player then inspectors[inspect_id] = nil end
 			end
 		end
 

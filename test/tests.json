@@ -1,7 +1,7 @@
 {
-	"passed": 28,
+	"passed": 29,
 	"failed": 0,
-	"known_failures": 24,
+	"known_failures": 23,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -35,7 +35,7 @@
 		{"id": "bug/watch-unhooks-after-an-error", "status": "pass"},
 		{"id": "bug/watch-unknown-ids", "status": "pass"},
 		{"id": "bug/net-bad-targets-leave-nothing", "status": "pass"},
-		{"id": "bug/net-departed-players", "status": "known_failure", "note": "upstream bug: queries, inspectors, schedulers and watches of players who left run forever"},
+		{"id": "bug/net-departed-players", "status": "pass"},
 		{"id": "bug/home-updates-once-per-client", "status": "pass"},
 		{"id": "bug/closed-windows-stop-listening", "status": "pass"},
 		{"id": "bug/pick-highlights-the-registered-part", "status": "known_failure", "note": "upstream bug: the part moves one parent too far"},

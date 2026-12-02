@@ -18,6 +18,8 @@ set()
 
 ]]
 
+local Players = game:GetService("Players")
+
 local jecs = require(script.Parent.Parent.Parent.Parent.jecs)
 local hash_connector = require(script.Parent.Parent.Parent.modules.hash_connector)
 local lon = require(script.Parent.Parent.Parent.modules.lon)
@@ -33,6 +35,7 @@ local NIL = watch.NIL
 return function()
 
 	local stored_watches = {}
+	local owners = {}
 	local connected_watches = {}
 
 	local function create_watch_for_id(
@@ -77,6 +80,7 @@ return function()
 		stored_watches[watch_id].untrack()
 		stored_watches[watch_id] = nil
 		connected_watches[watch_id] = nil
+		owners[watch_id] = nil
 	end
 
 	local function start_record_watch(watch_id: number)
@@ -113,6 +117,7 @@ return function()
 	local request_record_watch = queue(remotes.start_record_watch)
 	local request_connect_watch = queue(remotes.connect_watch)
 	local request_disconnect_watch = queue(remotes.disconnect_watch)
+	local player_removing = queue(Players.PlayerRemoving)
 	-- local set_lon_enabled = queue(remotes.set_lon_enabled)
 
 	return function()
@@ -124,6 +129,7 @@ return function()
 			if not scheduler.valid_system_ids[system] then continue end
 			
 			create_watch_for_id(scheduler, system, watch_id)
+			owners[watch_id] = from.host
 		end
 
 		for from, watch_id in request_stop_watch:iter() do
@@ -152,6 +158,12 @@ return function()
 
 		for from, watch_id in request_disconnect_watch:iter() do
 			disconnect_watch(from, watch_id)
+		end
+
+		for player in player_removing:iter() do
+			for watch_id, owner in owners do
+				if owner == player then remove_watch_id(watch_id) end
+			end
 		end
 
 		for watch_id, hosts in connected_watches do

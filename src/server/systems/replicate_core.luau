@@ -1,3 +1,5 @@
+local Players = game:GetService("Players")
+
 local hash = require(script.Parent.Parent.Parent.modules.hash_connector)
 local queue = require(script.Parent.Parent.Parent.modules.queue)
 local remotes = require(script.Parent.Parent.Parent.modules.remotes)
@@ -10,6 +12,7 @@ return function()
 	local connected = {}
 
 	local bind_to_core = queue(remotes.bind_to_server_core)
+	local player_removing = queue(Players.PlayerRemoving)
 
 	return function()
 
@@ -43,6 +46,12 @@ return function()
 				schedulers = schedulers,
 				worlds = worlds
 			})
+		end
+
+		for player in player_removing:iter() do
+			for key, connector in connected do
+				if connector.host == player then connected[key] = nil end
+			end
 		end
 
 		if public.updated == false then return end

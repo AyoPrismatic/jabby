@@ -1,4 +1,5 @@
 --!nolint LocalShadow
+local Players = game:GetService("Players")
 local hash = require(script.Parent.Parent.Parent.modules.hash_connector)
 local queue = require(script.Parent.Parent.Parent.modules.queue)
 local remotes = require(script.Parent.Parent.Parent.modules.remotes)
@@ -14,6 +15,7 @@ return function()
 	local request_scheduler = queue(remotes.request_scheduler)
 	local disconnect_scheduler = queue(remotes.disconnect_scheduler)
 	local schedule_pause = queue(remotes.scheduler_system_pause)
+	local player_removing = queue(Players.PlayerRemoving)
 
 	return function()
 
@@ -67,6 +69,14 @@ return function()
 			scheduler:set_system_data(system, {
 				paused = paused
 			})
+		end
+
+		for player in player_removing:iter() do
+			for _, connectors in connected do
+				for i = #connectors, 1, -1 do
+					if connectors[i].host == player then table.remove(connectors, i) end
+				end
+			end
 		end
 
 		for id, connected in connected do

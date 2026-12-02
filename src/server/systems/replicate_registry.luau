@@ -1,3 +1,5 @@
+local Players = game:GetService("Players")
+
 local jecs = require(script.Parent.Parent.Parent.Parent.jecs)
 local queue = require(script.Parent.Parent.Parent.modules.queue)
 local remotes = require(script.Parent.Parent.Parent.modules.remotes)
@@ -61,6 +63,7 @@ return function()
 	local advance_query_page = queue(remotes.advance_query_page)
 	local pause_query = queue(remotes.pause_query)
 	local refresh_query = queue(remotes.refresh_results)
+	local player_removing = queue(Players.PlayerRemoving)
 
 	local function check_if_query_valid(world: types.World, query: string): (boolean, string)
 		local map_components = {}
@@ -326,6 +329,12 @@ return function()
 			query.refresh = true
 			query.from = from
 			query.upto = to
+		end
+
+		for player in player_removing:iter() do
+			for query_id, query in processing_queries do
+				if query.outgoing.host == player then processing_queries[query_id] = nil end
+			end
 		end
 
 		for query_id, query_data in processing_queries do

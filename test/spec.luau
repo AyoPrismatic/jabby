@@ -803,7 +803,7 @@ test("bug/net-bad-targets-leave-nothing", function()
 	eq(next(weak), nil)
 end)
 
-known("bug/net-departed-players", "upstream bug: queries, inspectors, schedulers and watches of players who left run forever", function()
+test("bug/net-departed-players", function()
 	local world, id = register_world()
 	local value = named(world, "Value")
 	local e = world:entity()
@@ -825,7 +825,7 @@ known("bug/net-departed-players", "upstream bug: queries, inspectors, schedulers
 	register_world()
 	frames(2)
 	connection:Disconnect()
-	eq(scheduler.system_watches[system][1], nil, "watch")
+	eq(next(scheduler.system_watches[system] or {}), nil, "watch")
 end)
 
 test("bug/home-updates-once-per-client", function()
