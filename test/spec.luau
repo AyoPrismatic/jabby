@@ -1125,7 +1125,7 @@ test("bug/ping-drops-its-arguments", function()
 	eq(seen, 1)
 end)
 
-known("bug/ping-only-answers-allowed-players", "upstream bug: everybody gets an answer", function()
+test("bug/ping-only-answers-allowed-players", function()
 	game_.allowed[me] = nil
 	table.clear(H.remoteLog)
 	H.fire(H.services.ReplicatedStorage.JABBY_REMOTES.ping.OnServerEvent, me, { host = "server", from_vm = 0 })
