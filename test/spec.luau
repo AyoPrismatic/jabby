@@ -1243,7 +1243,7 @@ test("bug/watch-system-that-runs-twice-a-frame", function()
 	frames(1)
 end)
 
-known("bug/scheduler-sends-every-frame", "upstream bug: one frame per system and tick, the others are dropped", function()
+test("bug/scheduler-sends-every-frame", function()
 	local scheduler, id = register_scheduler()
 	local system = scheduler:register_system()
 	for _ = 1, 60 do
@@ -1263,7 +1263,7 @@ known("bug/scheduler-sends-every-frame", "upstream bug: one frame per system and
 	frames(1)
 end)
 
-known("bug/scheduler-forgets-old-changes", "upstream bug: changes pile up while no client is connected", function()
+test("bug/scheduler-forgets-old-changes", function()
 	local scheduler, id = register_scheduler()
 	for _ = 1, 50 do
 		scheduler:remove_system(scheduler:register_system())

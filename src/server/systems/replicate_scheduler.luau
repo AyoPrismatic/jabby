@@ -28,6 +28,13 @@ return function()
 
 			local outgoing = reverse_connector(incoming)
 			connected[id] = connected[id] or {}
+			if #connected[id] == 0 then
+				-- nobody was connected, the whole state is sent below
+				table.clear(scheduler.system_data_updated)
+				for _, frames in scheduler.system_frames_updated do
+					table.clear(frames)
+				end
+			end
 			table.insert(connected[id], outgoing)
 			-- print("connected")
 			
@@ -82,26 +89,26 @@ return function()
 		for id, connected in connected do
 			local scheduler: types.Scheduler = public[id]
 			if #connected == 0 then continue end
-			
+
+			-- a client with two windows is connected twice
+			local connectors = {}
+			for _, connector in connected do
+				connectors[hash(connector)] = connector
+			end
+
 			for system_id in scheduler.system_data_updated do
-				local map = {}
 				local data = scheduler.system_data[system_id]
 
-				for _, connector in connected do
-					if map[hash(connector)] then continue end
-					map[hash(connector)] = true
+				for _, connector in connectors do
 					remotes.scheduler_system_static_update:fire(connector, id, system_id, data)
 				end
-				
+
 				scheduler.system_data_updated[system_id] = nil
 			end
 
 			for system_id, frames in scheduler.system_frames_updated do
-				local map = {}
 				for frame in frames do
-					for _, connector in connected do
-						if map[hash(connector)] then continue end
-						map[hash(connector)] = true
+					for _, connector in connectors do
 						remotes.scheduler_system_update:fire(connector, id, system_id, frame.i, frame.s)
 					end
 				end
