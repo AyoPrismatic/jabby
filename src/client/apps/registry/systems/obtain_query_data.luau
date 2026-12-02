@@ -47,6 +47,7 @@ return function(context: Context)
 
 	local current_query_id = -1
 	local query_last_frame = 0
+	local cell_frames: {[string]: number} = {}
 	local update_query_result = queue(remotes.update_query_result)
 	local count_updated = queue(remotes.count_total_entities)
 
@@ -78,6 +79,7 @@ return function(context: Context)
 
 		if query_changed then
 			columns({})
+			table.clear(cell_frames)
 			remotes.disconnect_query:fire(outgoing, current_query_id)
 			current_query_id = generate_random_query_id()
 			-- print("requesting new query", current_query_id)
@@ -118,6 +120,10 @@ return function(context: Context)
 				if columns()[column] == nil then
 					columns()[column] = {}
 				end
+
+				local cell = `{column}:{row}`
+				if frame < (cell_frames[cell] or 0) then continue end
+				cell_frames[cell] = frame
 
 				columns()[column][row] = value
 				columns(columns())

@@ -1,7 +1,7 @@
 {
-	"passed": 94,
+	"passed": 95,
 	"failed": 0,
-	"known_failures": 1,
+	"known_failures": 0,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -97,6 +97,6 @@
 		{"id": "bug/ids-belong-to-their-player", "status": "pass"},
 		{"id": "bug/entity-edits-pairs-it-lists", "status": "pass"},
 		{"id": "bug/lon-physics-parameters-are-kept", "status": "pass"},
-		{"id": "bug/registry-window-late-packets", "status": "known_failure", "note": "upstream bug: an older packet can overwrite a newer cell"}
+		{"id": "bug/registry-window-late-packets", "status": "pass"}
 	]
 }

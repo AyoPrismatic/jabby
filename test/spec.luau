@@ -1786,7 +1786,7 @@ test("bug/lon-physics-parameters-are-kept", function()
 	eq(value.n, 1)
 end)
 
-known("bug/registry-window-late-packets", "upstream bug: an older packet can overwrite a newer cell", function()
+test("bug/registry-window-late-packets", function()
 	local columns, from = client.vide.source({}), client.vide.source(1)
 	local obtain = client.get("client/apps/registry/systems/obtain_query_data")
 	local sent = listen("request_query")
