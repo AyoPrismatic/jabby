@@ -1643,7 +1643,7 @@ test("bug/lon-keeps-no-values", function()
 	eq(weak[1], nil)
 end)
 
-known("fix/watch-records-nested-runs-once", "found by review: the hooks of the outer run were removed by a nested one", function()
+test("fix/watch-records-nested-runs-once", function()
 	watched(function(world, scheduler, system, get)
 		local tag = tagged(world, "Tag")
 		local a, b, c = world:entity(), world:entity(), world:entity()

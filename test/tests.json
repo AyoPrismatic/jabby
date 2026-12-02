@@ -1,7 +1,7 @@
 {
-	"passed": 86,
+	"passed": 87,
 	"failed": 0,
-	"known_failures": 9,
+	"known_failures": 8,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -89,7 +89,7 @@
 		{"id": "bug/scheduler-announces-systems-without-settings", "status": "pass"},
 		{"id": "bug/registry-two-windows-pick", "status": "pass"},
 		{"id": "bug/lon-keeps-no-values", "status": "pass"},
-		{"id": "fix/watch-records-nested-runs-once", "status": "known_failure", "note": "found by review: the hooks of the outer run were removed by a nested one"},
+		{"id": "fix/watch-records-nested-runs-once", "status": "pass"},
 		{"id": "fix/registry-refresh-after-a-delete", "status": "known_failure", "note": "found by review: a refresh forgot the rows the client still had"},
 		{"id": "fix/lon-protected-metatables", "status": "known_failure", "note": "found by review: the __metatable token was taken for the metatable"},
 		{"id": "fix/lon-previews-are-capped", "status": "known_failure", "note": "found by review: one long value passed the limit"},

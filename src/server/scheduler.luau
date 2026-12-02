@@ -45,31 +45,31 @@ local function create_scheduler()
 
 	}
 
-	--- the watches of systems that are running, or that errored
-	local unfinished: {[SystemId]: () -> ()} = {}
+	--- systems whose changes are being recorded
+	local recording: {[SystemId]: true} = {}
 
-	local function STOP_UNFINISHED(id: SystemId)
-		local stop = unfinished[id]
-		if not stop then return end
-		unfinished[id] = nil
-		stop()
-	end
-
-	local function ENABLE_WATCHES(id: SystemId)
-		local watches = scheduler.system_watches[id]
+	--- calls a system and records what it changes
+	local function RECORD<T...>(id: SystemId, system: (T...) -> (), ...: T...)
 		local cleanup = {}
 
-		for i, system_watch in watches do
+		for i, system_watch in scheduler.system_watches[id] do
 			if system_watch.active == false then continue end
 			watch.step_watch(system_watch.watch)
-			cleanup[i] = watch.track_watch(system_watch.watch)
+			table.insert(cleanup, watch.track_watch(system_watch.watch))
 		end
 
-		return function()
-			for _, stop in cleanup do
-				stop()
-			end
+		if #cleanup == 0 then return system(...) end
+
+		recording[id] = true
+		local ok, err = pcall(system, ...)
+		recording[id] = nil
+
+		for _, stop in cleanup do
+			stop()
 		end
+
+		if not ok then error(err, 0) end
+		return
 	end
 
 	local function ASSERT_SYSTEM_VALID(id: SystemId)
@@ -133,7 +133,6 @@ local function create_scheduler()
 	end
 
 	function scheduler:remove_system(id: SystemId)
-		STOP_UNFINISHED(id)
 		scheduler.valid_system_ids[id] = nil
 		scheduler.system_data[id] = nil
 		scheduler.system_frames[id] = nil
@@ -171,22 +170,14 @@ local function create_scheduler()
 		if not system_data then ASSERT_SYSTEM_VALID(id) end
 		if system_data.paused then return end
 
-		-- the list is gone with its last watch
-		local cleanup_watches
-		if all_watches[id] then
-			STOP_UNFINISHED(id)
-			cleanup_watches = ENABLE_WATCHES(id)
-			unfinished[id] = cleanup_watches
-		end
-
 		local started_at = clock()
-		system(...)
-		ADD_FRAME(id, clock() - started_at)
-
-		if cleanup_watches then
-			cleanup_watches()
-			if unfinished[id] == cleanup_watches then unfinished[id] = nil end
+		-- the list is gone with its last watch, a nested run is recorded by the outer one
+		if all_watches[id] and not recording[id] then
+			RECORD(id, system, ...)
+		else
+			system(...)
 		end
+		ADD_FRAME(id, clock() - started_at)
 	end
 
 	function scheduler:create_watch_for_system(id: SystemId)
@@ -202,7 +193,6 @@ local function create_scheduler()
 			if not idx then return end
 			table.remove(watches, idx)
 			if #watches == 0 then
-				STOP_UNFINISHED(id)
 				scheduler.system_watches[id] = nil
 			end
 		end
