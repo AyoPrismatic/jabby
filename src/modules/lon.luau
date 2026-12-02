@@ -853,7 +853,7 @@ do
 		-- ROBLOX DEVIATION START
 		elseif typeof(value) == "BrickColor" then
 			write_str("BrickColor.new(")
-			write_str(value.Name)
+			display_string(value.Name)
 			write_char(char(")"))
 		elseif typeof(value) == "CFrame" then
 			if value.Rotation == CFrame.new() then
@@ -873,7 +873,7 @@ do
 				display(value.YVector)
 				write_str(",\n")
 				display(value.ZVector)
-				write_str(",\n")
+				write_char(char(")"))
 			end
 		elseif typeof(value) == "EnumItem" then
 			write_str(tostring(value))
@@ -896,7 +896,7 @@ do
 			write_char(char(")"))
 		elseif typeof(value) == "NumberSequence" then
 			write_str("NumberSequence.new(")
-			if #value.Keypoints == 2 then
+			if #value.Keypoints == 2 and value.Keypoints[1].Envelope == 0 and value.Keypoints[2].Envelope == 0 then
 				write_low_prec_float(value.Keypoints[1].Value)
 				write_str(", ")
 				write_low_prec_float(value.Keypoints[2].Value)

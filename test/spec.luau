@@ -903,7 +903,7 @@ test("bug/lon-numbers", function()
 	eq(type(nan) == "number" and nan ~= nan, true)
 end)
 
-known("bug/lon-cframe-and-brickcolor", "upstream bug: the output has no closing bracket or no quotes", function()
+test("bug/lon-cframe-and-brickcolor", function()
 	local cframe = CFrame.new(1, 2, 3) * CFrame.Angles(0.5, 1, 0)
 	local text = lon.output(cframe, true, false)
 	local value = parse(text)
