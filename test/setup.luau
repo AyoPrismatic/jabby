@@ -133,7 +133,7 @@ return function(options)
 	local src = options.src or "src"
 	local remotes = H.services.ReplicatedStorage:FindFirstChild("JABBY_REMOTES")
 	if remotes then
-		remotes:Destroy()
+		remotes.Parent = nil -- the last game keeps using it
 	end
 	local server = load(true, src)
 	local client = load(false, src)
