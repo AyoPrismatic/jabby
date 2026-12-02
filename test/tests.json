@@ -1,7 +1,7 @@
 {
-	"passed": 69,
+	"passed": 70,
 	"failed": 0,
-	"known_failures": 13,
+	"known_failures": 12,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -71,7 +71,7 @@
 		{"id": "bug/lon-keys", "status": "pass"},
 		{"id": "bug/lon-precision", "status": "pass"},
 		{"id": "bug/lon-text-after-the-value", "status": "pass"},
-		{"id": "bug/lon-large-tables", "status": "known_failure", "note": "upstream bug: the text is cut at 8192 bytes without stopping"},
+		{"id": "bug/lon-large-tables", "status": "pass"},
 		{"id": "lon/errors-leave-no-state", "status": "pass"},
 		{"id": "bug/parser-names-with-digits", "status": "known_failure", "note": "upstream bug: identifiers have no digits, the docs say alphanumeric"},
 		{"id": "bug/parser-missing-comma-after-a-pair", "status": "known_failure", "note": "upstream bug: the pair is dropped"},

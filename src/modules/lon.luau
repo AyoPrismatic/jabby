@@ -835,7 +835,7 @@ do
 	end
 
 	function display(value: Displayable, ...: unknown)
-		if max_size < pos then return end
+		if preview_only and max_size < pos then return end
 		if type(value) == "number" then
 			write_str(if value ~= value then "nan" else tostring(value))
 		elseif type(value) == "string" then
@@ -876,6 +876,11 @@ do
 				
 				display(value, index, ...)
 				write_char(char(","))
+
+				if preview_only and max_size < pos then
+					write_str(" ...")
+					break
+				end
 			end
 
 			tbs -= 1

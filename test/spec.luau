@@ -1337,7 +1337,7 @@ test("bug/lon-text-after-the-value", function()
 	eq(parse(" 5 \n"), 5)
 end)
 
-known("bug/lon-large-tables", "upstream bug: the text is cut at 8192 bytes without stopping", function()
+test("bug/lon-large-tables", function()
 	local large = {}
 	for i = 1, 2000 do
 		large[`key{i}`] = i
