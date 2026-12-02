@@ -302,6 +302,9 @@ return function()
 			local query = processing_queries[query_id]
 			if not query then continue end
 			query.refresh = true
+			for _, column in query.old_columns do
+				table.clear(column)
+			end
 		end
 
 		for incoming, query_id, state in pause_query:iter() do

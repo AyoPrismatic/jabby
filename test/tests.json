@@ -1,7 +1,7 @@
 {
-	"passed": 76,
+	"passed": 77,
 	"failed": 0,
-	"known_failures": 6,
+	"known_failures": 5,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -79,7 +79,7 @@
 		{"id": "bug/one-bad-message-does-not-stop-the-rest", "status": "pass"},
 		{"id": "bug/loop-isolates-systems", "status": "pass"},
 		{"id": "bug/registry-request-and-close-in-one-frame", "status": "pass"},
-		{"id": "bug/registry-refresh-sends-everything", "status": "known_failure", "note": "upstream bug: a refresh only sends differences, lost packets stay lost"},
+		{"id": "bug/registry-refresh-sends-everything", "status": "pass"},
 		{"id": "bug/registry-window-pick-off", "status": "known_failure", "note": "upstream bug: the highlight and tooltip stay"},
 		{"id": "bug/registry-window-new-query-starts-at-page-1", "status": "known_failure", "note": "upstream bug: the old page is kept"},
 		{"id": "bug/entity-window-late-reply", "status": "known_failure", "note": "upstream bug: a reply for another component lands in the open editor"},

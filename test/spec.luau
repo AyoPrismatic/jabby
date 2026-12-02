@@ -1451,7 +1451,7 @@ test("bug/registry-request-and-close-in-one-frame", function()
 	eq(#results, 0)
 end)
 
-known("bug/registry-refresh-sends-everything", "upstream bug: a refresh only sends differences, lost packets stay lost", function()
+test("bug/registry-refresh-sends-everything", function()
 	local world, id = register_world()
 	world:set(world:entity(), named(world, "Value"), 1)
 	local results = listen("update_query_result")
