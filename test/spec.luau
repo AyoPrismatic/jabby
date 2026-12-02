@@ -1643,4 +1643,177 @@ test("bug/lon-keeps-no-values", function()
 	eq(weak[1], nil)
 end)
 
+known("fix/watch-records-nested-runs-once", "found by review: the hooks of the outer run were removed by a nested one", function()
+	watched(function(world, scheduler, system, get)
+		local tag = tagged(world, "Tag")
+		local a, b, c = world:entity(), world:entity(), world:entity()
+		scheduler:run(system, function()
+			world:add(a, tag)
+			scheduler:run(system, function()
+				world:add(b, tag)
+			end)
+			world:add(c, tag)
+		end)
+		deepEq(get(1).entities, { a, b, c })
+		local add = world.add
+		pcall(scheduler.run, scheduler, system, function()
+			error("boom")
+		end)
+		eq(world.add, add, "hooks are gone right after the error")
+	end)
+end)
+
+known("fix/registry-refresh-after-a-delete", "found by review: a refresh forgot the rows the client still had", function()
+	local world, id = register_world()
+	local value = named(world, "Value")
+	local a, b = world:entity(), world:entity()
+	world:set(a, value, 1)
+	world:set(b, value, 2)
+	local results = listen("update_query_result")
+	local q = query(id, "Value")
+	frames(2)
+	world:delete(b)
+	remotes.refresh_results:fire(to_server, q)
+	frames(2)
+	deepEq(columns_of(results, q), { { "id", tostring(a) }, { "Value", "1" } })
+	stop(q)
+end)
+
+known("fix/lon-protected-metatables", "found by review: the __metatable token was taken for the metatable", function()
+	local object = setmetatable({ a = 1 }, {
+		__index = function()
+			return "from index"
+		end,
+		__metatable = {},
+	})
+	eq(lon.output(object, false, false), "old")
+	eq(round(object), object)
+	eq(getmetatable(parse("{a = 2}", object)), nil)
+end)
+
+known("fix/lon-previews-are-capped", "found by review: one long value passed the limit", function()
+	eq(#lon.output({ a = string.rep("x", 25000) }, true, true) < 9000, true)
+	eq(#lon.output({ a = string.rep("x", 25000) }, true, false) > 25000, true)
+	eq(lon.output(string.rep("x", 10), true, true), '"xxxxxxxxxx"')
+end)
+
+known("bug/net-discovery-needs-a-permitted-side", "upstream bug: everybody can make the server and other clients work", function()
+	local other, third = H.player("Other"), H.player("Third")
+	local ping = H.services.ReplicatedStorage.JABBY_REMOTES.ping
+	local function relayed(from, to)
+		table.clear(H.remoteLog)
+		H.fire(ping.OnServerEvent, from, { host = to, from_vm = 0 })
+		return #H.remoteLog
+	end
+	eq(relayed(other, third), 0)
+	eq(relayed(other, me), 1, "an answer to a player with permission")
+	eq(relayed(me, other), 1)
+	local seen = 0
+	local connection = server.get("modules/remotes").ping:connect(function()
+		seen += 1
+	end)
+	relayed(other, "server")
+	eq(seen, 0)
+	connection.disconnect()
+	other:Destroy()
+	third:Destroy()
+end)
+
+known("bug/ids-belong-to-their-player", "upstream bug: any permitted player can close or change what another one opened", function()
+	local world, id = register_world()
+	local value = named(world, "Value")
+	local e = world:entity()
+	world:set(e, value, {})
+	local scheduler, scheduler_id = register_scheduler()
+	local system = scheduler:register_system()
+	local q, inspect_id = query(id, "Value"), inspect(id, e)
+	next_watch += 1
+	local watch = next_watch
+	remotes.create_watch:fire(to_server, scheduler_id, system, watch)
+	remotes.start_record_watch:fire(to_server, watch)
+	frames(1)
+	local other = H.player("Other")
+	game_.allowed[other] = true
+	local function fire(name, ...)
+		H.fire(H.services.ReplicatedStorage.JABBY_REMOTES[name].OnServerEvent, other, { host = "server", from_vm = 0, to_vm = 0 }, ...)
+	end
+	fire("disconnect_query", q)
+	fire("stop_inspect_entity", inspect_id)
+	fire("delete_entity", inspect_id)
+	fire("update_entity", inspect_id, { Value = "5" })
+	fire("stop_watch", watch)
+	fire("remove_watch", watch)
+	fire("create_watch", scheduler_id, system, watch)
+	fire("inspect_entity", id, e, inspect_id)
+	fire("replicate_query", id, q, "Value")
+	frames(1)
+	other:Destroy()
+	frames(1)
+	deepEq(world:get(e, value), {})
+	eq(#scheduler.system_watches[system], 1)
+	eq(scheduler.system_watches[system][1].active, true)
+	local results, updates = listen("update_query_result"), listen("inspect_entity_update")
+	world:set(e, value, { a = 1 })
+	frames(1)
+	eq(#results > 0 and #updates > 0, true)
+	stop(q)
+	stop_inspect(inspect_id)
+	remotes.remove_watch:fire(to_server, watch)
+	frames(1)
+end)
+
+known("bug/entity-edits-pairs-it-lists", "upstream bug: names with spaces inside a pair are not quoted", function()
+	local world, id = register_world()
+	local relation, target = named(world, "Has space"), tagged(world, "Target")
+	local e = world:entity()
+	world:set(e, jecs.pair(relation, target), 4)
+	local updates, replies = listen("inspect_entity_update"), listen("return_component")
+	local inspect_id = inspect(id, e)
+	remotes.get_component:fire(to_server, inspect_id, updates[1][3])
+	remotes.update_entity:fire(to_server, inspect_id, { [updates[1][3]] = "5" })
+	frames(1)
+	eq(replies[1][4], "4")
+	eq(world:get(e, jecs.pair(relation, target)), 5)
+	stop_inspect(inspect_id)
+end)
+
+known("bug/lon-physics-parameters-are-kept", "upstream bug: filters and IgnoreWater are lost", function()
+	local params = H.globals.RaycastParams.new()
+	params.FilterDescendantsInstances = { 1 }
+	local old = { params = params, n = 1 }
+	local value = round(old)
+	eq(value.params, params)
+	eq(value.n, 1)
+end)
+
+known("bug/registry-window-late-packets", "upstream bug: an older packet can overwrite a newer cell", function()
+	local columns, from = client.vide.source({}), client.vide.source(1)
+	local obtain = client.get("client/apps/registry/systems/obtain_query_data")
+	local sent = listen("request_query")
+	local destroy, step = client.vide.root(function()
+		return obtain({
+			host = me,
+			vm = client.jabby.vm_id,
+			id = 1,
+			columns = columns,
+			query = client.vide.source("Value"),
+			paused = client.vide.source(false),
+			refresh = client.vide.source(false),
+			total_entities = function() end,
+			from = from,
+			upto = from,
+		})
+	end)
+	step()
+	local q = sent[#sent][3]
+	for _, packet in { { 5, "new" }, { 4, "old" }, { 6, "newest" } } do
+		remotes.update_query_result:fire({ host = me, to_vm = client.jabby.vm_id }, q, packet[1], 1, 2, packet[2])
+		step()
+		eq(columns()[1][2] ~= "old", true)
+	end
+	eq(columns()[1][2], "newest")
+	destroy()
+	frames(1)
+end)
+
 H.finish("test/tests.json")
