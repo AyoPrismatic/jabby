@@ -665,6 +665,13 @@ local function compile(node: Node): any
 	return nil
 end
 
+--- the metatable, unless it is protected: getmetatable() then returns something else
+local function get_open_metatable(t: any): any
+	local mt = getmetatable(t)
+	if type(mt) ~= "table" or rawget(mt, "__metatable") ~= nil then return nil end
+	return if pcall(setmetatable, t, mt) then mt else nil
+end
+
 local output
 
 do
@@ -826,7 +833,7 @@ do
 	local function is_opaque(t: {[any]: any}, is_root: boolean): boolean
 		local mt = getmetatable(t :: any)
 		-- compile() gives the root its metatable back
-		if mt ~= nil and not (is_root and type(mt) == "table") then return true end
+		if mt ~= nil and not (is_root and get_open_metatable(t)) then return true end
 		for key in next, t do
 			local kind = type(key)
 			if kind ~= "string" and kind ~= "number" and kind ~= "boolean" then return true end
@@ -1111,8 +1118,8 @@ return {
 		end
 
 		local old = variables and variables.old
-		local old_mt = if type(old) == "table" then getmetatable(old) else nil
-		if type(nodes) == "table" and type(old_mt) == "table" and getmetatable(nodes) == nil then
+		local old_mt = if type(old) == "table" then get_open_metatable(old) else nil
+		if type(nodes) == "table" and old_mt and getmetatable(nodes) == nil then
 			setmetatable(nodes, old_mt)
 		end
 

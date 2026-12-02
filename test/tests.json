@@ -1,7 +1,7 @@
 {
-	"passed": 88,
+	"passed": 89,
 	"failed": 0,
-	"known_failures": 7,
+	"known_failures": 6,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -91,7 +91,7 @@
 		{"id": "bug/lon-keeps-no-values", "status": "pass"},
 		{"id": "fix/watch-records-nested-runs-once", "status": "pass"},
 		{"id": "fix/registry-refresh-after-a-delete", "status": "pass"},
-		{"id": "fix/lon-protected-metatables", "status": "known_failure", "note": "found by review: the __metatable token was taken for the metatable"},
+		{"id": "fix/lon-protected-metatables", "status": "pass"},
 		{"id": "fix/lon-previews-are-capped", "status": "known_failure", "note": "found by review: one long value passed the limit"},
 		{"id": "bug/net-discovery-needs-a-permitted-side", "status": "known_failure", "note": "upstream bug: everybody can make the server and other clients work"},
 		{"id": "bug/ids-belong-to-their-player", "status": "known_failure", "note": "upstream bug: any permitted player can close or change what another one opened"},

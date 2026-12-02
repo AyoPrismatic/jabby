@@ -1679,7 +1679,7 @@ test("fix/registry-refresh-after-a-delete", function()
 	stop(q)
 end)
 
-known("fix/lon-protected-metatables", "found by review: the __metatable token was taken for the metatable", function()
+test("fix/lon-protected-metatables", function()
 	local object = setmetatable({ a = 1 }, {
 		__index = function()
 			return "from index"
