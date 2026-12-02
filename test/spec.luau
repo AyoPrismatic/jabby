@@ -1777,7 +1777,7 @@ test("bug/entity-edits-pairs-it-lists", function()
 	stop_inspect(inspect_id)
 end)
 
-known("bug/lon-physics-parameters-are-kept", "upstream bug: filters and IgnoreWater are lost", function()
+test("bug/lon-physics-parameters-are-kept", function()
 	local params = H.globals.RaycastParams.new()
 	params.FilterDescendantsInstances = { 1 }
 	local old = { params = params, n = 1 }

@@ -1003,6 +1003,11 @@ do
 			write_str(", ")
 			display(value.Value)
 			write_char(char(")"))
+		elseif
+			not preview_only
+			and (typeof(value) == "RaycastResult" or typeof(value) == "OverlapParams" or typeof(value) == "RaycastParams")
+		then
+			write_str(to_path(false, ...))
 		elseif typeof(value) == "RaycastResult" then
 			--note: since a RaycastResult can't be created, we convert it into a table
 			display {

@@ -82,7 +82,10 @@ H.data[H.services.Workspace].props.CurrentCamera = H.services.Workspace.Camera
 for _, class in { "OverlapParams", "RaycastParams" } do
 	H.globals[class] = {
 		new = function()
-			return H.setType({ CollisionGroup = "Default", MaxParts = 0, RespectCanCollide = false }, class)
+			local params = newproxy(true)
+			local values = { CollisionGroup = "Default", MaxParts = 0, RespectCanCollide = false }
+			getmetatable(params).__index, getmetatable(params).__newindex = values, values
+			return H.setType(params, class)
 		end,
 	}
 end
