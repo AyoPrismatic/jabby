@@ -76,6 +76,24 @@ local function create_scheduler()
 		assert(scheduler.valid_system_ids[id], `attempt to use unknown system with id #{id}`)
 	end
 
+	local function ADD_FRAME(id: SystemId, s: number)
+		local buffer = scheduler.system_frames[id]
+		if not buffer then return end -- the system removed itself
+
+		local frame = { i = frames, s = s }
+		frames += 1
+
+		local updated = scheduler.system_frames_updated[id]
+		updated[frame] = true
+		local last_frame = buffer[MAX_BUFFER_SIZE]
+		if last_frame then
+			updated[last_frame] = nil
+			buffer[MAX_BUFFER_SIZE] = nil
+		end
+
+		table.insert(buffer, 1, frame)
+	end
+
 	function scheduler:register_system(settings: types.SystemSettingData?)
 		local id = count; count += 1
 		scheduler.valid_system_ids[id] = true
@@ -132,22 +150,8 @@ local function create_scheduler()
 		local now = os.clock()
 		local pending_frame_data = scheduler.processing_frame[id]
 		assert(pending_frame_data ~= nil, "no processing frame")
-		local frame = {
-			i = frames,
-			s = now - pending_frame_data.started_at
-		}
-
-		frames += 1
-
 		scheduler.processing_frame[id] = nil
-		scheduler.system_frames_updated[id][frame] = true
-		local last_frame = scheduler.system_frames[id][MAX_BUFFER_SIZE]
-		if last_frame then
-			scheduler.system_frames_updated[id][last_frame] = nil
-		end
-
-		table.insert(scheduler.system_frames[id], 1, frame)
-		table.remove(scheduler.system_frames[id], MAX_BUFFER_SIZE + 1)
+		ADD_FRAME(id, now - pending_frame_data.started_at)
 	end
 
 	function scheduler:append_extra_frame_data(id: SystemId, label: {})
@@ -170,12 +174,14 @@ local function create_scheduler()
 			unfinished[id] = cleanup_watches
 		end
 
-		scheduler:_mark_system_frame_start(id)
+		local started_at = os.clock()
 		system(...)
-		scheduler:_mark_system_frame_end(id)
+		ADD_FRAME(id, os.clock() - started_at)
 
-		cleanup_watches()
-		unfinished[id] = nil
+		if watches then
+			cleanup_watches()
+			if unfinished[id] == cleanup_watches then unfinished[id] = nil end
+		end
 	end
 
 	function scheduler:create_watch_for_system(id: SystemId)

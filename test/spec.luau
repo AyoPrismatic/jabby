@@ -1134,7 +1134,7 @@ test("bug/ping-only-answers-allowed-players", function()
 	eq(#H.remoteLog, 0)
 end)
 
-known("bug/scheduler-recursive-yielding-and-removed-systems", "upstream bug: one start time per system id", function()
+test("bug/scheduler-recursive-yielding-and-removed-systems", function()
 	local scheduler = jabby.scheduler.create()
 	local a = scheduler:register_system()
 	local depth = 0
