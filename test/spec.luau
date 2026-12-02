@@ -1220,7 +1220,7 @@ test("bug/watch-start-and-stop-in-one-frame", function()
 	frames(1)
 end)
 
-known("bug/watch-system-that-runs-twice-a-frame", "upstream bug: only every second frame is sent", function()
+test("bug/watch-system-that-runs-twice-a-frame", function()
 	local scheduler, id = register_scheduler()
 	local system = scheduler:register_system()
 	next_watch += 1

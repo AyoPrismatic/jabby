@@ -44,6 +44,7 @@ return function()
 
 	local stored_watches = {}
 	local owners = {}
+	local sent_frames: {[number]: number} = {}
 	local connected_watches = {}
 
 	local function create_watch_for_id(
@@ -89,6 +90,7 @@ return function()
 		stored_watches[watch_id] = nil
 		connected_watches[watch_id] = nil
 		owners[watch_id] = nil
+		sent_frames[watch_id] = nil
 	end
 
 	local function start_record_watch(watch_id: number)
@@ -186,13 +188,18 @@ return function()
 		end
 
 		for watch_id, hosts in connected_watches do
-			local watch = stored_watches[watch_id]
-			local current_frame = watch.watch.frame
-			local frame_data = watch.watch.frames[current_frame] or {types = {}}
-			local changes = #frame_data.types
+			local watch = stored_watches[watch_id].watch
+			local last = watch.frame
+			local first = math.min((sent_frames[watch_id] or last - 1) + 1, last)
+			sent_frames[watch_id] = last
 
-			for _, host in hosts do
-				remotes.update_overview:fire(host, watch_id, current_frame, changes)
+			for frame = first, last do
+				local frame_data = watch.frames[frame]
+				local changes = if frame_data then #frame_data.types else 0
+
+				for _, host in hosts do
+					remotes.update_overview:fire(host, watch_id, frame, changes)
+				end
 			end
 		end
 
