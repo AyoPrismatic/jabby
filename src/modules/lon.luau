@@ -187,16 +187,19 @@ local function lex(source: string)
 		end
 	end
 
-	local function read_next(): Token
+	local function skip()
 		skip_whitespace()
-		local char = input.peek()
-
-		if char == "#" then
-			-- skip comment
+		while input.peek() == "#" do
 			skip_comment()
-			return read_next()
+			skip_whitespace()
 		end
-		
+	end
+
+	local function read_next(): Token
+		skip()
+		local char = input.peek()
+		if char == "" then return {type = "symbol", s = "" :: any} end -- the end
+
 		if char == "\"" or char == "'" then return read_string() end
 		if is_digit(char) then return read_number() end
 		if is_start_identifier(char) then return read_identifier() end
@@ -231,7 +234,14 @@ local function lex(source: string)
 		next = next,
 		eof = input.eof,
 		croak = input.croak,
-		pos = input.pos
+		pos = input.pos,
+
+		--- skips whitespace and comments
+		skip = skip,
+		--- if there are no tokens left
+		done = function()
+			return #current == 0 and input.eof() or #current > 0 and current[1].s == "" and current[1].type == "symbol"
+		end
 
 	}
 
@@ -555,8 +565,12 @@ local function parse(source: string)
 	end
 
 	parse_expression()
+	local result = pop_node()
 
-	return pop_node()
+	stream.skip()
+	if not stream.done() then stream.croak("expected the end of the text") end
+
+	return result
 
 end
 

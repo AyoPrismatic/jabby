@@ -1327,7 +1327,7 @@ known("bug/lon-precision", "upstream bug: seven digits and 8 bit colours", funct
 	eq(round(sequence).Keypoints[1].Envelope, 0.5)
 end)
 
-known("bug/lon-text-after-the-value", "upstream bug: everything after the first expression is ignored", function()
+test("bug/lon-text-after-the-value", function()
 	for _, text in { "10 + 5", "0x10", "1_000", "5-3", "{} {}", "5 =" } do
 		throws(function()
 			parse(text)
