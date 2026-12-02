@@ -572,8 +572,8 @@ test("lon/old-values-survive", function()
 end)
 
 test("lon/parse-errors", function()
-	for _, text in { "", "{", "{1", "\"a", "{a = }", "@", "5 =" } do
-		eq(pcall(parse, text) and text ~= "5 =", false, text)
+	for _, text in { "", "{", "{1", "\"a", "{a = }", "@" } do
+		eq(pcall(parse, text), false, text)
 	end
 end)
 
@@ -1098,6 +1098,468 @@ test("bug/convert-units-tiny", function()
 	eq(convert("s", 0), "0 s")
 	eq(type(convert("s", 1e-20)), "string")
 	eq(type(convert("s", 1e20)), "string")
+end)
+
+known("bug/watch-needs-permission", "upstream bug: the watch handlers never check the sender", function()
+	local folder = H.services.ReplicatedStorage.JABBY_REMOTES
+	local scheduler = client.jabby.scheduler.create()
+	client.jabby.register({ name = "client", applet = client.jabby.applets.scheduler, configuration = { scheduler = scheduler } })
+	local id = #client.get("server/public")
+	local system = scheduler:register_system()
+	-- a player without permission, relayed by the server to this client
+	local other = H.player("Other")
+	H.fire(folder.create_watch.OnClientEvent, { host = other, from_vm = 0, to_vm = 0 }, id, system, 31337)
+	frames(2)
+	other:Destroy()
+	eq(scheduler.system_watches[system], nil)
+end)
+
+known("bug/ping-drops-its-arguments", "upstream bug: ping is open to everyone, and its arguments cost time every frame", function()
+	local ping = server.get("modules/remotes").ping
+	local seen
+	local connection = ping:connect(function(...)
+		seen = select("#", ...)
+	end)
+	H.fire(H.services.ReplicatedStorage.JABBY_REMOTES.ping.OnServerEvent, me, { host = "server", from_vm = 0 }, table.unpack(table.create(500, 1)))
+	connection.disconnect()
+	eq(seen, 1)
+end)
+
+known("bug/ping-only-answers-allowed-players", "upstream bug: everybody gets an answer", function()
+	game_.allowed[me] = nil
+	table.clear(H.remoteLog)
+	H.fire(H.services.ReplicatedStorage.JABBY_REMOTES.ping.OnServerEvent, me, { host = "server", from_vm = 0 })
+	frames(1)
+	game_.allowed[me] = true
+	eq(#H.remoteLog, 0)
+end)
+
+known("bug/scheduler-recursive-yielding-and-removed-systems", "upstream bug: one start time per system id", function()
+	local scheduler = jabby.scheduler.create()
+	local a = scheduler:register_system()
+	local depth = 0
+	local function recursive()
+		depth += 1
+		if depth < 3 then
+			scheduler:run(a, recursive)
+		end
+	end
+	scheduler:run(a, recursive)
+	eq(#scheduler.system_frames[a], 3)
+	for _ = 1, 2 do
+		H.task.spawn(function()
+			scheduler:run(a, function()
+				H.task.wait(0.01)
+			end)
+		end)
+	end
+	frames(3)
+	eq(#scheduler.system_frames[a], 5)
+	scheduler:run(a, function()
+		scheduler:remove_system(a)
+	end)
+	eq(scheduler.system_frames[a], nil)
+end)
+
+known("bug/watch-world-registered-twice", "upstream bug: the second hook keeps the first as the original", function()
+	local world = register_world()
+	register_world({ world = world })
+	local scheduler, id = register_scheduler()
+	local system = scheduler:register_system()
+	local e, value = world:entity(), named(world, "Value")
+	local set = world.set
+	next_watch += 1
+	remotes.create_watch:fire(to_server, id, system, next_watch)
+	remotes.start_record_watch:fire(to_server, next_watch)
+	frames(1)
+	scheduler:run(system, function()
+		world:set(e, value, 1)
+	end)
+	local _, data = next(scheduler.system_watches[system])
+	eq(#data.watch.frames[1].types, 1)
+	eq(world.set, set)
+	remotes.remove_watch:fire(to_server, next_watch)
+	frames(1)
+end)
+
+known("bug/watch-set-nil", "upstream bug: table.insert(t, nil) shifts the values after it", function()
+	watched(function(world, scheduler, system, get)
+		local value = named(world, "Value")
+		local e = world:entity()
+		scheduler:run(system, function()
+			world:set(e, value, 1)
+			pcall(world.set, world, e, value, nil)
+			world:set(e, value, 3)
+		end)
+		eq(get(1).values[3], "3")
+	end)
+end)
+
+known("bug/watch-pairs-have-names", "upstream bug: a pair is shown as its raw number", function()
+	watched(function(world, scheduler, system, get)
+		local a, b = tagged(world, "A"), tagged(world, "B")
+		local e = world:entity()
+		scheduler:run(system, function()
+			world:add(e, jecs.pair(a, b))
+		end)
+		eq(get(1).component[1], "(A, B)")
+	end)
+end)
+
+known("bug/watch-start-and-stop-in-one-frame", "upstream bug: stops are handled before starts", function()
+	local scheduler, id = register_scheduler()
+	local system = scheduler:register_system()
+	next_watch += 1
+	remotes.create_watch:fire(to_server, id, system, next_watch)
+	frames(1)
+	remotes.start_record_watch:fire(to_server, next_watch)
+	remotes.stop_watch:fire(to_server, next_watch)
+	frames(1)
+	eq(scheduler.system_watches[system][1].active, false)
+	remotes.remove_watch:fire(to_server, next_watch)
+	frames(1)
+end)
+
+known("bug/watch-system-that-runs-twice-a-frame", "upstream bug: only every second frame is sent", function()
+	local scheduler, id = register_scheduler()
+	local system = scheduler:register_system()
+	next_watch += 1
+	remotes.create_watch:fire(to_server, id, system, next_watch)
+	remotes.connect_watch:fire(to_server, next_watch)
+	remotes.start_record_watch:fire(to_server, next_watch)
+	frames(1)
+	local results = listen("update_overview")
+	for _ = 1, 3 do
+		scheduler:run(system, function() end)
+		scheduler:run(system, function() end)
+		frames(1)
+	end
+	local seen = {}
+	for _, message in results do
+		seen[message[3]] = true
+	end
+	deepEq(seen, { true, true, true, true, true, true })
+	remotes.remove_watch:fire(to_server, next_watch)
+	frames(1)
+end)
+
+known("bug/scheduler-sends-every-frame", "upstream bug: one frame per system and tick, the others are dropped", function()
+	local scheduler, id = register_scheduler()
+	local system = scheduler:register_system()
+	for _ = 1, 60 do
+		scheduler:run(system, function() end)
+	end
+	local results = listen("scheduler_system_update")
+	remotes.request_scheduler:fire(to_server, id)
+	frames(1)
+	eq(#results <= 2, true, "no burst for a new client")
+	table.clear(results)
+	for _ = 1, 5 do
+		scheduler:run(system, function() end)
+	end
+	frames(1)
+	eq(#results, 5)
+	remotes.disconnect_scheduler:fire(to_server, id)
+	frames(1)
+end)
+
+known("bug/scheduler-forgets-old-changes", "upstream bug: changes pile up while no client is connected", function()
+	local scheduler, id = register_scheduler()
+	for _ = 1, 50 do
+		scheduler:remove_system(scheduler:register_system())
+	end
+	scheduler:register_system()
+	local results = listen("scheduler_system_static_update")
+	remotes.request_scheduler:fire(to_server, id)
+	frames(2)
+	eq(#results, 1)
+	remotes.disconnect_scheduler:fire(to_server, id)
+	frames(1)
+end)
+
+known("bug/closed-windows-leave-no-scheduler", "upstream bug: every window adds its loop to the list of schedulers", function()
+	local _, id = register_world()
+	local function count()
+		local n = 0
+		for _ in client.jabby.scheduler.schedulers do
+			n += 1
+		end
+		return n
+	end
+	local before = count()
+	for _ = 1, 3 do
+		app("entity", props(id, { entity = 1 }), function() end)
+	end
+	eq(count(), before)
+end)
+
+known("bug/lon-objects-are-kept", "upstream bug: tables with a metatable are rebuilt as plain tables", function()
+	local class = { __index = {}, __iter = function()
+		return next, { z = 9 }
+	end }
+	local object = setmetatable({ a = 1 }, class)
+	local old = { o = object, n = 1 }
+	local value = parse(lon.output(old, true, false), old)
+	eq(value.o, object)
+	eq(value.n, 1)
+	local copy = parse("{a = 2}", object)
+	eq(copy.a, 2)
+	eq(getmetatable(copy), class)
+	eq(lon.output(object, false), "{ a = 1, }")
+end)
+
+known("bug/lon-keys", "upstream bug: keys that are not plain values change silently", function()
+	local fn, part, key = function() end, H.instance("Part", "Some"), {}
+	local old = { x = { [fn] = 1 }, y = { [part] = 2 }, z = { [key] = 3 }, ["true"] = 4, ["nil"] = 5 }
+	deepEq(round(old), old)
+	eq(round(old).x, old.x)
+end)
+
+known("bug/lon-precision", "upstream bug: seven digits and 8 bit colours", function()
+	local range = roblox.NumberRange.new(0, 16777215)
+	eq(round(range), range)
+	local color = roblox.Color3.new(0.5, 0.123, 1)
+	local copy = round(color)
+	eq(math.abs(copy.R - 0.5) < 1e-6 and math.abs(copy.G - 0.123) < 1e-6, true)
+	eq(lon.output(roblox.Color3.fromRGB(255, 0, 10)), 'Color3.fromHex("ff000a")')
+	local keypoint = roblox.NumberSequenceKeypoint
+	local sequence = roblox.NumberSequence.new({ keypoint.new(0, 1, 0.5), keypoint.new(1, 2, 0) })
+	eq(round(sequence).Keypoints[1].Envelope, 0.5)
+end)
+
+known("bug/lon-text-after-the-value", "upstream bug: everything after the first expression is ignored", function()
+	for _, text in { "10 + 5", "0x10", "1_000", "5-3", "{} {}", "5 =" } do
+		throws(function()
+			parse(text)
+		end)
+	end
+	eq(parse("5 # five"), 5)
+	eq(parse(" 5 \n"), 5)
+end)
+
+known("bug/lon-large-tables", "upstream bug: the text is cut at 8192 bytes without stopping", function()
+	local large = {}
+	for i = 1, 2000 do
+		large[`key{i}`] = i
+	end
+	deepEq(round(large), large)
+	eq(#lon.output(large, true, true) < 9000, true)
+end)
+
+test("lon/errors-leave-no-state", function()
+	local old = { [string.rep("k", 3000)] = { function() end } }
+	pcall(lon.output, old, true, false)
+	pcall(lon.output, old, true, true)
+	local part = H.instance("Part", "Some")
+	eq(lon.output({ p = part }, false, false), '{ p = old["p"], }')
+	deepEq(round(old), old)
+end)
+
+known("bug/parser-names-with-digits", "upstream bug: identifiers have no digits, the docs say alphanumeric", function()
+	eq(query_parser("Position2D")[1].value.name, "Position2D")
+	eq(query_parser("A1, #B2")[2].value.name, "B2")
+end)
+
+known("bug/parser-missing-comma-after-a-pair", "upstream bug: the pair is dropped", function()
+	for _, text in { "(A, B) C", "(A, B) !C", "A, (B, C) D", "A, $", "A, #", "!" } do
+		throws(function()
+			query_parser(text)
+		end)
+	end
+	eq(#query_parser("(A, B), C"), 2)
+end)
+
+known("bug/entity-edits-what-it-lists", "upstream bug: the shown name is parsed as a query", function()
+	local world, id = register_world()
+	local spaced, unnamed = named(world, "My Comp"), world:component()
+	local e = world:entity()
+	world:set(e, spaced, 1)
+	world:set(e, unnamed, 2)
+	local updates, replies = listen("inspect_entity_update"), listen("return_component")
+	local inspect_id = inspect(id, e)
+	frames(1)
+	local changes = {}
+	for _, message in updates do
+		if message[2] == inspect_id then
+			changes[message[3]] = "7"
+			remotes.get_component:fire(to_server, inspect_id, message[3])
+		end
+	end
+	frames(1)
+	local values = {}
+	for _, reply in replies do
+		table.insert(values, reply[4])
+	end
+	table.sort(values)
+	deepEq(values, { "1", "2" })
+	remotes.update_entity:fire(to_server, inspect_id, changes)
+	frames(1)
+	eq(world:get(e, spaced), 7)
+	eq(world:get(e, unnamed), 7)
+	stop_inspect(inspect_id)
+end)
+
+known("bug/one-bad-message-does-not-stop-the-rest", "upstream bug: a stored bad value errors every frame", function()
+	local world, id = register_world()
+	local value = named(world, "Value")
+	local e = world:entity()
+	world:set(e, value, 1)
+	remotes.inspect_entity:fire(to_server, id, "text", 1)
+	local q = query(id, "Value", "a", {})
+	remotes.update_inspect_settings:fire(to_server, 1, 5)
+	remotes.send_mouse_pointer:fire(to_server, id, 1, 2)
+	local results = listen("inspect_entity_update")
+	local inspect_id = inspect(id, e)
+	frames(2)
+	eq(results[#results][3], "Value")
+	stop(q)
+	stop_inspect(inspect_id)
+	stop_inspect(1)
+end)
+
+known("bug/loop-isolates-systems", "upstream bug: one error stops all later systems of that frame", function()
+	local world = jecs.world()
+	local e = world:entity()
+	local value = named(world, "Value")
+	world:set(e, value, 1)
+	local _, id = register_world({
+		world = world,
+		get_entity_from_part = function()
+			error("user code")
+		end,
+	})
+	H.raycast = { Instance = H.instance("Part", "P") }
+	remotes.send_mouse_pointer:fire(to_server, id, Vector3.zero, Vector3.zero)
+	local results = listen("inspect_entity_update")
+	remotes.inspect_entity:fire(to_server, id, e, 4711)
+	H.step(1 / 60)
+	H.raycast = nil
+	H.takeErrors()
+	eq(#results > 0, true)
+	stop_inspect(4711)
+end)
+
+known("bug/registry-request-and-close-in-one-frame", "upstream bug: disconnects are handled before requests", function()
+	local world, id = register_world()
+	world:set(world:entity(), named(world, "Value"), {}) -- tables are sent every frame
+	local results = listen("update_query_result")
+	local q = query(id, "Value")
+	remotes.disconnect_query:fire(to_server, q)
+	frames(1)
+	table.clear(results)
+	frames(2)
+	eq(#results, 0)
+end)
+
+known("bug/registry-refresh-sends-everything", "upstream bug: a refresh only sends differences, lost packets stay lost", function()
+	local world, id = register_world()
+	world:set(world:entity(), named(world, "Value"), 1)
+	local results = listen("update_query_result")
+	local q = query(id, "Value")
+	frames(2)
+	table.clear(results)
+	remotes.refresh_results:fire(to_server, q)
+	frames(1)
+	deepEq(columns_of(results, q)[2], { "Value", "1" })
+	stop(q)
+end)
+
+known("bug/registry-window-pick-off", "upstream bug: the highlight and tooltip stay", function()
+	local world = jecs.world()
+	local part = H.instance("Part", "Target")
+	local e = world:entity()
+	local _, id = register_world({ world = world, entities = { [part] = e } })
+	H.raycast = { Instance = part }
+	app("registry", props(id), function(window)
+		local highlight = window:FindFirstChildWhichIsA("Highlight", true)
+		local pick
+		for _, child in window:GetDescendants() do
+			if child:IsA("ImageLabel") and child.Image == "rbxassetid://10734898355" then
+				pick = child.Parent
+			end
+		end
+		H.fire(pick.Activated)
+		frames(3)
+		eq(highlight.Adornee, part)
+		H.fire(pick.Activated)
+		frames(3)
+		eq(highlight.Adornee, nil)
+	end)
+	H.raycast = nil
+end)
+
+known("bug/registry-window-new-query-starts-at-page-1", "upstream bug: the old page is kept", function()
+	local world, id = register_world()
+	local value, other = named(world, "Value"), named(world, "Other")
+	for i = 1, 100 do
+		world:set(world:entity(), value, i)
+	end
+	world:set(world:entity(), other, 1)
+	app("registry", props(id), function(window)
+		local box = window:FindFirstChildWhichIsA("TextBox", true)
+		local function search(text)
+			box.Text = text
+			H.fire(box.FocusLost, true)
+			frames(40)
+		end
+		search("Value")
+		click(window, "Next")
+		click(window, "Next")
+		frames(3)
+		eq(has(window, "from: 41"), true)
+		search("Other")
+		eq(has(window, "from: 1\t"), true)
+	end)
+end)
+
+known("bug/entity-window-late-reply", "upstream bug: a reply for another component lands in the open editor", function()
+	local world, id = register_world()
+	local e = world:entity()
+	world:set(e, named(world, "A"), "from a")
+	world:set(e, named(world, "B"), "from b")
+	app("entity", props(id, { entity = e }), function(window)
+		H.fire(window:FindFirstChild("B", true).Activated)
+		frames(3)
+		local box = window:FindFirstChild("Text Editor", true):FindFirstChildWhichIsA("TextBox", true)
+		eq(box.Text, '"from b"')
+		for _, entry in H.remoteLog do
+			if entry.remote.Name == "return_entity_component" then
+				remotes.return_component:fire({ host = me, to_vm = 0 }, entry.args[2], "A", '"from a"')
+				H.fire(entry.remote.OnClientEvent, entry.args[1], entry.args[2], "A", '"from a"')
+				break
+			end
+		end
+		frames(1)
+		eq(box.Text, '"from b"')
+	end)
+end)
+
+known("bug/entity-window-cancelled-addition", "upstream bug: the row of a cancelled addition stays", function()
+	local world, id = register_world()
+	named(world, "Health")
+	local e = world:entity()
+	app("entity", props(id, { entity = e }), function(window)
+		click(window, "Add Component")
+		frames(2)
+		window:FindFirstChild("Add Component", true):FindFirstChildWhichIsA("TextBox", true).Text = "Health"
+		click(window, "Edit")
+		frames(3)
+		click(window, "Save Changes")
+		frames(1)
+		eq(has(window, "Health"), true)
+		click(window, "Cancel changes")
+		frames(1)
+		eq(has(window, "Health"), false)
+	end)
+end)
+
+known("bug/spawn-app-returns-its-closer", "upstream bug: vide.root returns its own destroy first", function()
+	local close = spawn_app(apps.home, nil)
+	frames(1)
+	close()
+	spawn_app(apps.home, nil)
+	client.ui.unmount_all()
+	eq(gui:FindFirstChild("Home"), nil)
 end)
 
 H.finish("test/tests.json")
