@@ -1,7 +1,7 @@
 {
-	"passed": 59,
+	"passed": 60,
 	"failed": 0,
-	"known_failures": 23,
+	"known_failures": 22,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -61,7 +61,7 @@
 		{"id": "bug/scheduler-recursive-yielding-and-removed-systems", "status": "pass"},
 		{"id": "bug/watch-world-registered-twice", "status": "pass"},
 		{"id": "bug/watch-set-nil", "status": "pass"},
-		{"id": "bug/watch-pairs-have-names", "status": "known_failure", "note": "upstream bug: a pair is shown as its raw number"},
+		{"id": "bug/watch-pairs-have-names", "status": "pass"},
 		{"id": "bug/watch-start-and-stop-in-one-frame", "status": "known_failure", "note": "upstream bug: stops are handled before starts"},
 		{"id": "bug/watch-system-that-runs-twice-a-frame", "status": "known_failure", "note": "upstream bug: only every second frame is sent"},
 		{"id": "bug/scheduler-sends-every-frame", "status": "known_failure", "note": "upstream bug: one frame per system and tick, the others are dropped"},

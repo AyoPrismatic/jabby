@@ -33,6 +33,13 @@ local watch = require(script.Parent.Parent.watch)
 
 local NIL = watch.NIL
 
+local function get_name(world: any, id: any): any
+	if jecs.IS_PAIR(id) then
+		return `({get_name(world, jecs.pair_first(world, id))}, {get_name(world, jecs.pair_second(world, id))})`
+	end
+	return world:get(id, jecs.Name) or id
+end
+
 return function()
 
 	local stored_watches = {}
@@ -66,7 +73,7 @@ return function()
 
 		for idx, ctype in to_send.component do
 			to_send.component[idx] = if ctype == NIL then ""
-				else data.worlds[idx]:get(ctype, jecs.Name) or ctype
+				else get_name(data.worlds[idx], ctype)
 		end
 
 		for idx, value in to_send.values do

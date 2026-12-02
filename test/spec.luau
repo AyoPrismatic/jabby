@@ -1195,7 +1195,7 @@ test("bug/watch-set-nil", function()
 	end)
 end)
 
-known("bug/watch-pairs-have-names", "upstream bug: a pair is shown as its raw number", function()
+test("bug/watch-pairs-have-names", function()
 	watched(function(world, scheduler, system, get)
 		local a, b = tagged(world, "A"), tagged(world, "B")
 		local e = world:entity()
