@@ -1,7 +1,7 @@
 {
-	"passed": 74,
+	"passed": 75,
 	"failed": 0,
-	"known_failures": 8,
+	"known_failures": 7,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -77,7 +77,7 @@
 		{"id": "bug/parser-missing-comma-after-a-pair", "status": "pass"},
 		{"id": "bug/entity-edits-what-it-lists", "status": "pass"},
 		{"id": "bug/one-bad-message-does-not-stop-the-rest", "status": "pass"},
-		{"id": "bug/loop-isolates-systems", "status": "known_failure", "note": "upstream bug: one error stops all later systems of that frame"},
+		{"id": "bug/loop-isolates-systems", "status": "pass"},
 		{"id": "bug/registry-request-and-close-in-one-frame", "status": "known_failure", "note": "upstream bug: disconnects are handled before requests"},
 		{"id": "bug/registry-refresh-sends-everything", "status": "known_failure", "note": "upstream bug: a refresh only sends differences, lost packets stay lost"},
 		{"id": "bug/registry-window-pick-off", "status": "known_failure", "note": "upstream bug: the highlight and tooltip stay"},

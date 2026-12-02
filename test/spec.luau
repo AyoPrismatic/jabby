@@ -1417,7 +1417,7 @@ test("bug/one-bad-message-does-not-stop-the-rest", function()
 	stop_inspect(1)
 end)
 
-known("bug/loop-isolates-systems", "upstream bug: one error stops all later systems of that frame", function()
+test("bug/loop-isolates-systems", function()
 	local world = jecs.world()
 	local e = world:entity()
 	local value = named(world, "Value")

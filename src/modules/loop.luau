@@ -17,6 +17,10 @@ type SystemGroup = {
     }
 }
 
+local function traceback(message: unknown): string
+    return debug.traceback(tostring(message), 2)
+end
+
 local function loop_create(name: string, data: any, ...: ModuleScript | () -> () | GroupInfo)
     local jabby_scheduler = scheduler.create(name)
     
@@ -86,11 +90,13 @@ local function loop_create(name: string, data: any, ...: ModuleScript | () -> ()
                     debug.setmemorycategory(system.name)
                     debug.profilebegin(system.name)
 
+                    local ok, message
                     if system.type == 0 then
-                        jabby_scheduler:run(system.id, system.fn, data, group.dt)
+                        ok, message = xpcall(jabby_scheduler.run, traceback, jabby_scheduler, system.id, system.fn, data, group.dt)
                     else
-                        jabby_scheduler:run(system.id, system.fn, group.dt)
+                        ok, message = xpcall(jabby_scheduler.run, traceback, jabby_scheduler, system.id, system.fn, group.dt)
                     end
+                    if not ok then task.spawn(error, message, 0) end
 
                     debug.profileend()
                 end
