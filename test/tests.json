@@ -1,7 +1,7 @@
 {
-	"passed": 42,
+	"passed": 43,
 	"failed": 0,
-	"known_failures": 10,
+	"known_failures": 9,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -43,7 +43,7 @@
 		{"id": "bug/lon-nested-calls", "status": "pass"},
 		{"id": "bug/lon-numbers", "status": "pass"},
 		{"id": "bug/lon-cframe-and-brickcolor", "status": "pass"},
-		{"id": "bug/lon-a-typo-does-not-remove", "status": "known_failure", "note": "upstream bug: an unknown name is nil, and nil removes the component"},
+		{"id": "bug/lon-a-typo-does-not-remove", "status": "pass"},
 		{"id": "bug/lon-shared-and-cyclic-tables", "status": "known_failure", "note": "upstream bug: only a direct child can point back, and to the wrong table"},
 		{"id": "bug/parser-unfinished-relationship", "status": "pass"},
 		{"id": "bug/scheduler-search-with-a-broken-pattern", "status": "known_failure", "note": "upstream bug: a malformed pattern errors in every row"},

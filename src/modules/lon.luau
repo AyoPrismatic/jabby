@@ -611,7 +611,11 @@ local function compile(node: Node): any
 	elseif node.type == "boolean" then
 		return node.value
 	elseif node.type == "variable" then
-		return lon_vars[node.value]
+		local value = lon_vars[node.value]
+		if value == nil and node.value ~= "nil" and node.value ~= "old" then
+			error(`unknown name {node.value}`, 0)
+		end
+		return value
 	elseif node.type == "index" then
 		return compile(node.value)[compile(node.key)]
 	elseif node.type == "functioncall" then

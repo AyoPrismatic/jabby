@@ -912,7 +912,7 @@ test("bug/lon-cframe-and-brickcolor", function()
 	eq(round(roblox.BrickColor.new("Really red")), roblox.BrickColor.new("Really red"))
 end)
 
-known("bug/lon-a-typo-does-not-remove", "upstream bug: an unknown name is nil, and nil removes the component", function()
+test("bug/lon-a-typo-does-not-remove", function()
 	throws(function()
 		parse("flase")
 	end, "flase")
