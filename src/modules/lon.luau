@@ -1058,6 +1058,7 @@ do
 		table.clear(cyclic_buffer)
 		display(value)
 		fatal_if_bad = false
+		table.clear(cyclic_buffer)
 		return buffer.readstring(buf, 0, pos)
 	end
 end
@@ -1076,7 +1077,10 @@ return {
 			return symbol
 		end
 
-		local nodes = compile(node)
+		local ok, nodes = pcall(compile, node)
+		setmetatable(lon_vars, nil)
+		lon_vars.new = nil
+		if not ok then error(nodes, 0) end
 
 		local function find(input: { unknown })
 			local v = nodes

@@ -1,7 +1,7 @@
 {
-	"passed": 85,
+	"passed": 86,
 	"failed": 0,
-	"known_failures": 1,
+	"known_failures": 0,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -88,6 +88,6 @@
 		{"id": "bug/horizontal-scroller-unused-columns", "status": "pass"},
 		{"id": "bug/scheduler-announces-systems-without-settings", "status": "pass"},
 		{"id": "bug/registry-two-windows-pick", "status": "pass"},
-		{"id": "bug/lon-keeps-no-values", "status": "known_failure", "note": "upstream bug: the last edited value stays in memory"}
+		{"id": "bug/lon-keeps-no-values", "status": "pass"}
 	]
 }

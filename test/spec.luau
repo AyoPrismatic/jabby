@@ -1635,7 +1635,7 @@ test("bug/registry-two-windows-pick", function()
 	eq(next(game_.actions), nil)
 end)
 
-known("bug/lon-keeps-no-values", "upstream bug: the last edited value stays in memory", function()
+test("bug/lon-keeps-no-values", function()
 	local weak = setmetatable({}, { __mode = "v" })
 	weak[1] = { a = { b = 1 } }
 	lon.compile(lon.parse(lon.output(weak[1], true, false)), { old = weak[1] })
