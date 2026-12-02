@@ -165,6 +165,7 @@ return function(props: props)
 						end,
 		
 						enter = function(text)
+							if text ~= props.current_query() then page(1) end
 							props.update_system_query(text)
 						end
 					},

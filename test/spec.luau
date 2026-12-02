@@ -1488,7 +1488,7 @@ test("bug/registry-window-pick-off", function()
 	H.raycast = nil
 end)
 
-known("bug/registry-window-new-query-starts-at-page-1", "upstream bug: the old page is kept", function()
+test("bug/registry-window-new-query-starts-at-page-1", function()
 	local world, id = register_world()
 	local value, other = named(world, "Value"), named(world, "Other")
 	for i = 1, 100 do
