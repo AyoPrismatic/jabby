@@ -657,7 +657,7 @@ test("bug/registry-query-without-values", function()
 	stop(q)
 end)
 
-known("bug/registry-large-tables-fit-the-remote", "upstream bug: the length is never counted, the unreliable remote drops over 900 bytes", function()
+test("bug/registry-large-tables-fit-the-remote", function()
 	local world, id = register_world()
 	local value = named(world, "Value")
 	local big = {}

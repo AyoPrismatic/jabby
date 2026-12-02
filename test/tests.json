@@ -1,7 +1,7 @@
 {
-	"passed": 35,
+	"passed": 36,
 	"failed": 0,
-	"known_failures": 17,
+	"known_failures": 16,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -25,7 +25,7 @@
 		{"id": "bug/registry-smaller-page", "status": "pass"},
 		{"id": "bug/registry-validates-both-sides", "status": "pass"},
 		{"id": "bug/registry-query-without-values", "status": "pass"},
-		{"id": "bug/registry-large-tables-fit-the-remote", "status": "known_failure", "note": "upstream bug: the length is never counted, the unreliable remote drops over 900 bytes"},
+		{"id": "bug/registry-large-tables-fit-the-remote", "status": "pass"},
 		{"id": "bug/registry-huge-page", "status": "pass"},
 		{"id": "bug/registry-deleted-pair-target", "status": "known_failure", "note": "upstream bug: a misplaced parenthesis only checks the second half of a pair"},
 		{"id": "bug/entity-edit-an-unsaved-change", "status": "pass"},

@@ -469,6 +469,7 @@ return function()
 									table.insert(temp_b, "...")
 									break
 								else
+									temp_n += #str + 2
 									table.insert(temp_b, str)
 								end
 							end
