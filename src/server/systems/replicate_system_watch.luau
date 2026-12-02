@@ -135,35 +135,37 @@ return function()
 	local player_removing = queue(Players.PlayerRemoving)
 	-- local set_lon_enabled = queue(remotes.set_lon_enabled)
 
-	local function allowed(from: types.IncomingConnector)
-		return traffic_check.check_no_wl(from.host)
+	--- watches belong to the player who created them
+	local function allowed(from: types.IncomingConnector, watch_id: number)
+		return traffic_check.check_no_wl(from.host) and (owners[watch_id] == nil or owners[watch_id] == from.host)
 	end
 
 	return function()
 
 		for from, scheduler_id, system, watch_id in request_create_watch:iter() do
-			if not allowed(from) then continue end
+			if not allowed(from, watch_id) then continue end
 			local scheduler = public[scheduler_id]
 
 			if scheduler == nil or scheduler.class_name ~= "Scheduler" then continue end
 			if not scheduler.valid_system_ids[system] then continue end
 			
+			remove_watch_id(watch_id)
 			create_watch_for_id(scheduler, system, watch_id)
 			owners[watch_id] = from.host
 		end
 
 		for from, watch_id, recording in request_recording:iter() do
-			if not allowed(from) then continue end
+			if not allowed(from, watch_id) then continue end
 			if recording then start_record_watch(watch_id) else stop_record_watch(watch_id) end
 		end
 
 		for from, watch_id in request_remove_watch:iter() do
-			if not allowed(from) then continue end
+			if not allowed(from, watch_id) then continue end
 			remove_watch_id(watch_id)
 		end
 
 		for from, watch_id, frame in request_watch_data:iter() do
-			if not allowed(from) then continue end
+			if not allowed(from, watch_id) then continue end
 			send_watch_data_to(
 				reverse_connector(from),
 				watch_id,
@@ -172,12 +174,12 @@ return function()
 		end
 
 		for from, watch_id in request_connect_watch:iter() do
-			if not allowed(from) then continue end
+			if not allowed(from, watch_id) then continue end
 			connect_watch(reverse_connector(from), watch_id)
 		end
 
 		for from, watch_id in request_disconnect_watch:iter() do
-			if not allowed(from) then continue end
+			if not allowed(from, watch_id) then continue end
 			disconnect_watch(from, watch_id)
 		end
 

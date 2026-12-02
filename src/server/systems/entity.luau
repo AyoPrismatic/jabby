@@ -95,7 +95,13 @@ return function()
 	local player_removing = queue(Players.PlayerRemoving)
 
 	local inspectors = {}
-	
+
+	--- the inspector, if this player opened it
+	local function get_inspector(incoming: types.IncomingConnector, inspect_id: number)
+		local inspector = inspectors[inspect_id]
+		return if inspector and inspector.outgoing.host == incoming.host then inspector else nil
+	end
+
 	return function()
 
 		for incoming, world_id, ctype_name in validate_entity:iter() do
@@ -124,6 +130,7 @@ return function()
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			if not world or world.class_name ~= "World" then continue end
 			if type(entity) ~= "number" then continue end
+			if inspectors[inspect_id] and not get_inspector(incoming, inspect_id) then continue end
 
 			inspectors[inspect_id] = {
 				outgoing = outgoing,
@@ -140,12 +147,12 @@ return function()
 
 		for incoming, inspect_id in stop_inspect_entity:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
-			inspectors[inspect_id] = nil
+			if get_inspector(incoming, inspect_id) then inspectors[inspect_id] = nil end
 		end
 
 		for incoming, inspect_id in delete_entity:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
-			local inspect_data = inspectors[inspect_id]
+			local inspect_data = get_inspector(incoming, inspect_id)
 			if not inspect_data then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world
@@ -156,14 +163,14 @@ return function()
 
 		for incoming, inspect_id, settings in update_inspect_settings:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
-			local inspect_data = inspectors[inspect_id]
+			local inspect_data = get_inspector(incoming, inspect_id)
 			if not inspect_data or type(settings) ~= "table" then continue end
 			inspect_data.paused = settings.paused
 		end
 
 		for incoming, inspect_id, name in get_entity_component:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
-			local inspect_data = inspectors[inspect_id]
+			local inspect_data = get_inspector(incoming, inspect_id)
 			if not inspect_data then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world
@@ -186,7 +193,7 @@ return function()
 
 		for incoming, inspect_id, changes in update_entity:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
-			local inspect_data = inspectors[inspect_id]
+			local inspect_data = get_inspector(incoming, inspect_id)
 			if not inspect_data or type(changes) ~= "table" then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world

@@ -235,6 +235,9 @@ return function()
 
 			if not world or world.class_name ~= "World" then continue end
 
+			local existing = processing_queries[query_id]
+			if existing and existing.outgoing.host ~= incoming.host then continue end
+
 			local ok = check_if_query_valid(world, query)
 			
 			if not ok then continue end
@@ -303,13 +306,14 @@ return function()
 		-- after the requests, ids are never used again
 		for incoming, query_id in disconnect_query:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
-			processing_queries[query_id] = nil
+			local query = processing_queries[query_id]
+			if query and query.outgoing.host == incoming.host then processing_queries[query_id] = nil end
 		end
 
 		for incoming, query_id in refresh_query:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local query = processing_queries[query_id]
-			if not query then continue end
+			if not query or query.outgoing.host ~= incoming.host then continue end
 			query.refresh = true
 			query.resend = true
 		end
@@ -317,14 +321,14 @@ return function()
 		for incoming, query_id, state in pause_query:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local query = processing_queries[query_id]
-			if not query then continue end
+			if not query or query.outgoing.host ~= incoming.host then continue end
 			query.paused = state
 		end
 
 		for incoming, query_id, from, to in advance_query_page:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local query = processing_queries[query_id]
-			if not query then continue end
+			if not query or query.outgoing.host ~= incoming.host then continue end
 
 			if type(from) ~= "number" or type(to) ~= "number" then continue end
 

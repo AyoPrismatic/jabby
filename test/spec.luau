@@ -1719,7 +1719,7 @@ test("bug/net-discovery-needs-a-permitted-side", function()
 	third:Destroy()
 end)
 
-known("bug/ids-belong-to-their-player", "upstream bug: any permitted player can close or change what another one opened", function()
+test("bug/ids-belong-to-their-player", function()
 	local world, id = register_world()
 	local value = named(world, "Value")
 	local e = world:entity()
