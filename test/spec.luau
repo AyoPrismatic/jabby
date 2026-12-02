@@ -786,7 +786,7 @@ test("bug/watch-unknown-ids", function()
 	end)
 end)
 
-known("bug/net-bad-targets-leave-nothing", "upstream bug: the target is used as a table key before it is checked", function()
+test("bug/net-bad-targets-leave-nothing", function()
 	game_.allowed[me] = nil
 	local folder = H.services.ReplicatedStorage.JABBY_REMOTES
 	local weak = setmetatable({}, { __mode = "k" })

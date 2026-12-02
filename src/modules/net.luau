@@ -156,13 +156,13 @@ local function create_event<T...>(name: string, unreliable: boolean?, do_not_blo
 
 	if RunService:IsServer() then
 		remote.OnServerEvent:Connect(function(player, target: types.IncomingConnector, ...)
+			--- check if its a proper connector
+			if not tincoming_connector(target) then return end
+
 			--- check if the player is allowed to send this
 			if not do_not_block_traffic and not traffic_check.check(player, target.host) then
 				return
 			end
-
-			--- check if its a proper connector
-			if not tincoming_connector(target) then return end
 	
 			if target.host == "server" and (target.to_vm == vm_id or target.to_vm == nil) then
 				target.host = player

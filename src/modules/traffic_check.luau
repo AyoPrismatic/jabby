@@ -77,6 +77,9 @@ traffic_check.on_fail = on_fail
 
 Players.PlayerRemoving:Connect(function(player)
 	whitelist_player_to[player] = nil
+	for _, whitelisted in whitelist_player_to do
+		whitelisted[player] = nil
+	end
 end)
 
 return traffic_check
