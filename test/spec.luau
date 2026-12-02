@@ -828,7 +828,7 @@ known("bug/net-departed-players", "upstream bug: queries, inspectors, schedulers
 	eq(scheduler.system_watches[system][1], nil, "watch")
 end)
 
-known("bug/home-updates-once-per-client", "upstream bug: duplicates are compared by table, and the loop returns at the first one", function()
+test("bug/home-updates-once-per-client", function()
 	for _ = 1, 3 do
 		remotes.bind_to_server_core:fire(to_server)
 	end

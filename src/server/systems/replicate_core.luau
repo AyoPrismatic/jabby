@@ -1,3 +1,4 @@
+local hash = require(script.Parent.Parent.Parent.modules.hash_connector)
 local queue = require(script.Parent.Parent.Parent.modules.queue)
 local remotes = require(script.Parent.Parent.Parent.modules.remotes)
 local reverse_connector = require(script.Parent.Parent.Parent.modules.reverse_connector)
@@ -18,7 +19,7 @@ return function()
 			if not traffic_check.check_no_wl(connector.host) then continue end
 			-- print("help")
 
-			table.insert(connected, outgoing)
+			connected[hash(outgoing)] = outgoing
 			local schedulers = {}
 			local worlds = {}
 
@@ -66,10 +67,7 @@ return function()
 
 		end
 
-		local fired_to = {}
 		for _, connector in connected do
-			if fired_to[connector] then return end
-			fired_to[connector] = true
 			remotes.update_server_data:fire(connector, {
 				schedulers = schedulers,
 				worlds = worlds
