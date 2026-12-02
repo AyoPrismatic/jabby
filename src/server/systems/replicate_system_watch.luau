@@ -47,8 +47,7 @@ return function()
 	local function send_watch_data_to(host: types.OutgoingConnector, watch_id: number, frame: number)
 		local map_worlds_to_name = {}
 		local watch = stored_watches[watch_id]
-		local frames = watch.watch.frames
-		local data = frames[frame]
+		local data = watch and watch.watch.frames[frame]
 
 		if not data then
 			remotes.update_watch_data:fire(host, watch_id, frame, nil)
@@ -89,19 +88,21 @@ return function()
 
 	local function start_record_watch(watch_id: number)
 		local watch = stored_watches[watch_id]
-		watch.active = true
+		if watch then watch.active = true end
 	end
 
 	local function stop_record_watch(watch_id: number)
 		local watch = stored_watches[watch_id]
-		watch.active = false
+		if watch then watch.active = false end
 	end
 
 	local function connect_watch(host: types.OutgoingConnector, watch_id: number)
+		local watch = stored_watches[watch_id]
+		if not watch then return end
+
 		connected_watches[watch_id] = connected_watches[watch_id] or {}
 		connected_watches[watch_id][hash_connector(host)] = host
 
-		local watch = stored_watches[watch_id]
 		for i, frame in watch.watch.frames do
 			remotes.update_overview:fire(host, watch_id, i, #frame.types)
 		end
@@ -126,8 +127,8 @@ return function()
 		for from, scheduler_id, system, watch_id in request_create_watch:iter() do
 			local scheduler = public[scheduler_id]
 
-			if scheduler.class_name ~= "Scheduler" then continue end
-			if scheduler == nil then continue end
+			if scheduler == nil or scheduler.class_name ~= "Scheduler" then continue end
+			if not scheduler.valid_system_ids[system] then continue end
 			
 			create_watch_for_id(scheduler, system, watch_id)
 		end

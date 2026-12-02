@@ -22,8 +22,7 @@ return function()
 
 			local scheduler = public[id]
 
-			if scheduler.class_name ~= "Scheduler" then continue end
-			if scheduler == nil then continue end
+			if scheduler == nil or scheduler.class_name ~= "Scheduler" then continue end
 
 			local outgoing = reverse_connector(incoming)
 			connected[id] = connected[id] or {}
@@ -62,7 +61,8 @@ return function()
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local scheduler: types.Scheduler = public[id]
 
-			if not scheduler then return end
+			if scheduler == nil or scheduler.class_name ~= "Scheduler" then continue end
+			if not scheduler.valid_system_ids[system] then continue end
 
 			scheduler:set_system_data(system, {
 				paused = paused

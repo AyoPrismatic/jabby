@@ -147,11 +147,11 @@ return function()
 		for incoming, world_id, pos, dir in send_mouse_pointer:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local world_data: types.World = public[world_id]
+			if not world_data or world_data.class_name ~= "World" then continue end
+			if world_data.entities == nil and world_data.get_entity_from_part == nil then continue end
+
 			local world = world_data.world
 			local outgoing = reverse_connector(incoming)
-
-			if world_data.entities == nil and world_data.get_entity_from_part == nil then continue end
-			if not world_data or world_data.class_name ~= "World" then continue end
 
 			local result = workspace:Raycast(pos, dir * 1000)
 			

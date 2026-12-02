@@ -52,7 +52,7 @@ local function get_component(ctype_name: string, map_components: {[string]: numb
 		if value.type == "Entity" then
 			return value.entity
 		elseif value.type == "Name" then
-			return map_components[value.name]
+			return map_components[value.name] or error(`unknown component called {value.name}`, 0)
 		end
 		error("bad")
 	end
@@ -138,6 +138,7 @@ return function()
 		for incoming, inspect_id in delete_entity:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local inspect_data = inspectors[inspect_id]
+			if not inspect_data then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world
 			local entity = inspect_data.entity
@@ -155,6 +156,7 @@ return function()
 		for incoming, inspect_id, component in get_entity_component:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local inspect_data = inspectors[inspect_id]
+			if not inspect_data then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world
 			local entity = inspect_data.entity
@@ -177,6 +179,7 @@ return function()
 		for incoming, inspect_id, changes in update_entity:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local inspect_data = inspectors[inspect_id]
+			if not inspect_data then continue end
 			local world_data = inspect_data.world
 			local world = world_data.world
 			local entity = inspect_data.entity
@@ -190,13 +193,14 @@ return function()
 
 				-- get the component we need to set
 				local ok, entity_to_set = pcall(get_component, ctype_name, map_components)
-				local old = world:get(entity, entity_to_set)
 
 				if not ok then
 					warn("attempted to set", ctype_name, "to", value)
 					warn(entity_to_set)
 					continue
 				end
+
+				local old = world:get(entity, entity_to_set)
 
 				local ok, result = pcall(lon.parse, value)
 

@@ -105,11 +105,13 @@ end
 local remotes = client.get("modules/remotes")
 local to_server = { host = "server", to_vm = server.jabby.vm_id }
 -- collects what a client gets from one remote
+local listening = {}
 local function listen(name)
 	local list = {}
 	local connection = remotes[name]:connect(function(...)
 		table.insert(list, table.pack(...))
 	end)
+	table.insert(listening, connection)
 	return list, connection
 end
 
@@ -710,7 +712,7 @@ known("bug/entity-edit-an-unsaved-change", "upstream bug: the reply carries the 
 	stop_inspect(inspect_id)
 end)
 
-known("bug/entity-unknown-component", "upstream bug: the component is read before it is checked", function()
+test("bug/entity-unknown-component", function()
 	local world, id = register_world()
 	local health = named(world, "Health")
 	local e = world:entity()
@@ -723,7 +725,7 @@ known("bug/entity-unknown-component", "upstream bug: the component is read befor
 	stop_inspect(inspect_id)
 end)
 
-known("bug/entity-unknown-inspector", "upstream bug: a late message for a closed window indexes nil, and the queue repeats it forever", function()
+test("bug/entity-unknown-inspector", function()
 	local world, id = register_world()
 	local health = named(world, "Health")
 	local e = world:entity()
@@ -768,7 +770,7 @@ known("bug/watch-unhooks-after-an-error", "upstream bug: a throwing system keeps
 	end)
 end)
 
-known("bug/watch-unknown-ids", "upstream bug: messages for unknown schedulers or watches error, and the queue repeats them forever", function()
+test("bug/watch-unknown-ids", function()
 	remotes.create_watch:fire(to_server, 12345, 1, 1)
 	for _, name in { "start_record_watch", "stop_watch", "connect_watch", "disconnect_watch", "remove_watch" } do
 		remotes[name]:fire(to_server, 1)
@@ -844,6 +846,9 @@ known("bug/closed-windows-stop-listening", "upstream bug: every closed window ke
 	app("registry", props(id), function() end)
 	app("entity", props(id, { entity = 1 }), function() end)
 	app("scheduler", props(scheduler_id), function() end)
+	for _, connection in listening do
+		connection.disconnect()
+	end
 	local weak = setmetatable({}, { __mode = "k" })
 	for _, name in
 		{ "update_server_data", "update_query_result", "validate_result", "inspect_entity_update", "scheduler_system_update" }
