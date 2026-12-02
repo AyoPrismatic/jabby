@@ -16,13 +16,15 @@ Fork of `alicesaidhi/jabby@0.6.1` (436e482). Same public API, depends on `ayopri
 - Any player could fill the server's memory with made-up message targets, or slow down the loop with one
   `ping`. Targets are checked first, `ping` carries no arguments, the unused `peer` remotes are gone.
 - Watches did not check the sender, so a player without permission could record another player's client.
-- `ping` only answers players who may use Jabby.
+- Discovery messages need a player who may use Jabby on at least one side, `ping` only answers such players.
+- Queries, inspectors and watches belong to the player who opened them.
 
 ### Fixed: data
 
 - Saving an entity changed data: escapes in texts, nested calls, rotated CFrames, BrickColors, `1e-05`,
   `inf` and `nan`, envelopes, 8 bit colours, seven digit numbers, shared and cyclic tables, objects with a
-  metatable, keys that are functions or instances. Tables over 8192 characters could not be saved.
+  metatable, keys that are functions or instances, raycast and
+  overlap parameters. Tables over 8192 characters could not be saved.
 - A typo in a value removed the component. Text after the value was ignored (`10 + 5` saved 10).
 - Components with spaces or digits in their name, or without one, could not be edited.
 
@@ -48,7 +50,8 @@ Fork of `alicesaidhi/jabby@0.6.1` (436e482). Same public API, depends on `ayopri
 - Scheduler: broken search patterns, systems that never ran (NaN), removed systems, frames that arrive twice.
 - Entity: an unsaved change was not shown again, late replies landed in the wrong editor, added rows did
   not show or stayed after a cancel, the delete message was sent every frame.
-- Registry: bad page numbers, a new query kept the old page, turning pick off left the highlight.
+- Registry: bad page numbers, a new query kept the old page, turning pick off left the highlight, two windows
+  shared one pick action, an older packet could overwrite a newer cell.
 
 ### Faster
 
@@ -57,27 +60,30 @@ dependencies (`BASE=<old src> lune run test/benches/review_bench`).
 
 | Case | 0.6.1 | 1.0.0 | Change |
 |---|---|---|---|
-| scheduler:run x20000 | 40.540 ms | 18.316 ms | -54.8% |
-| server loop without clients, 1000 frames | 28.449 ms | 14.957 ms | -47.4% |
-| query over 5000 entities, 30 frames | 19.410 ms | 5.084 ms | -73.8% |
-| inspect an entity with a table of 100, 200 frames | 47.956 ms | 38.877 ms | -18.9% |
-| scheduler window, 50 systems, 30 frames | 73.574 ms | 58.367 ms | -20.7% |
-| system window, frame with 300 changes after 1000 frames | 51.662 ms | 40.385 ms | -21.8% |
-| registry window, 20 rows, 30 frames of changes | 30.692 ms | 26.855 ms | -12.5% |
-| lon: write and read a table of 300 | 7.996 ms | 6.404 ms | -19.9% |
+| scheduler:run x20000 | 40.787 ms | 17.654 ms | -56.7% |
+| server loop without clients, 1000 frames | 28.830 ms | 15.208 ms | -47.3% |
+| query over 5000 entities, 30 frames | 19.759 ms | 4.904 ms | -75.2% |
+| inspect an entity with a table of 100, 200 frames | 39.038 ms | 34.889 ms | -10.6% |
+| scheduler window, 50 systems, 30 frames | 75.755 ms | 58.753 ms | -22.4% |
+| system window, frame with 300 changes after 1000 frames | 52.598 ms | 39.072 ms | -25.7% |
+| registry window, 20 rows, 30 frames of changes | 32.479 ms | 26.919 ms | -17.1% |
+| lon: write and read a table of 300 | 5.487 ms | 5.279 ms | -3.8% |
 
 - `scheduler:run` wraps every game system, it no longer builds strings, start records or closures.
 - Queries only sort when the matching entities changed. Tables are only sent again when their text changed.
 - The system window builds its sheet once per change, the scheduler window computes averages once per update.
+- `lon` reads long texts in linear time.
 
-Tried and reverted, no clear gain: an early return in the horizontal scroller, shared prefixes in `convert_units`.
+Tried and reverted, no clear gain: an early return in the horizontal scroller, shared prefixes in `convert_units`,
+reading the component list without a copy.
 
 ### Not changed
 
 - `lon` method calls (`game:GetService("X")`) still fail. Fixing them would let allowed users run more than
   today.
 - Revoking a player's permission does not close what they have open. Lost cells of a query are only resent by
-  a refresh. `<` in a value breaks the rich text of the pick tooltip.
+  a refresh. Hooks of a watched system that yields stay on the world until it resumes. Watches keep every frame
+  until they are closed, tables in them are shown as they are now. `lon` can call functions it finds in values. `<` in a value breaks the rich text of the pick tooltip.
 
 ## 0.2.2 - 2025-03-07
 
