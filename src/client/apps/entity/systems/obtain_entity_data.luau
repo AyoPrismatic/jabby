@@ -17,7 +17,7 @@ type Context = {
 	changes: vide.Source<{[string]: string}>,
 	apply_changes: vide.Source<boolean>,
 	live_updates: () -> boolean,
-	deleting: () -> boolean,
+	deleting: vide.Source<boolean>,
 
 }
 
@@ -62,6 +62,7 @@ return function(context: Context)
 
 		if context.deleting() then
 			remotes.delete_entity:fire(outgoing, current_inspectid)
+			context.deleting(false)
 		end
 
 		if settings_changed then

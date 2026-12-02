@@ -1050,7 +1050,7 @@ test("bug/entity-window-new-component-shows", function()
 	end)
 end)
 
-known("bug/entity-window-deletes-once", "upstream bug: the delete message is sent every frame", function()
+test("bug/entity-window-deletes-once", function()
 	local world, id = register_world()
 	local e = world:entity()
 	local sent = 0
