@@ -1,7 +1,9 @@
 [package]
-name = "alicesaidhi/jabby"
-description = "Jecs debugger built with Vide"
-version = "0.6.1"
+name = "ayoprismatic/jabby"
+description = "AI-improved fork of Jabby (alicesaidhi/jabby). Changes were made with AI assistance; not affiliated with or endorsed by the upstream author."
+version = "1.0.0"
+license = "MIT"
+authors = ["alicesaidhi (original Jabby)", "AyoPrismatic (fork, AI-assisted improvements)"]
 registry = "https://github.com/UpliftGames/wally-index"
 exclude = [
 	"out",
@@ -11,10 +13,20 @@ exclude = [
 	"test.project.json",
 	"todo.md",
 	"docs",
+	"test",
+	".github",
+	"Packages",
+	"rokit.toml",
+	"build.project.json",
+	"package-lock.json",
+	"place.project.json",
+	"jabby.rbxm",
+	"sourcemap.json",
+	"wally.lock",
 ]
 realm = "shared"
 
 [dependencies]
-pebble = "alicesaidhi/pebble@0.2.0"
-vide = "centau/vide@0.4.0"
-jecs = "ukendio/jecs@0.11.0"
+pebble = "ayoprismatic/pebble@^1.0.0"
+vide = "ayoprismatic/vide@^1.0.0"
+jecs = "ayoprismatic/jecs@^1.0.0"
