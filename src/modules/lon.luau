@@ -159,11 +159,16 @@ local function lex(source: string)
 		local sign = 1
 		if input.peek() == "-" then sign = -1; input.next() end
 
+		local last = ""
 		local token = read_while(function(char)
-			return is_digit(char) or char == "." or char == "e"
+			local ok = is_digit(char) or char == "." or char == "e"
+				or last == "e" and (char == "-" or char == "+")
+			last = char
+			return ok
 		end)
+		if token == "" then token = read_while(is_start_identifier) end -- -inf
 
-		local n = tonumber(token)
+		local n = if token == "inf" then math.huge elseif token == "nan" then 0 / 0 else tonumber(token)
 
 		if not n then
 			input.croak(`could not read {token} as number`)
@@ -589,6 +594,9 @@ local lon_vars = {
 		return params
 	end,
 
+	inf = math.huge,
+	nan = 0 / 0,
+
 	game = game,
 	workspace = workspace
 
@@ -796,7 +804,7 @@ do
 	function display(value: Displayable, ...: unknown)
 		if max_size < pos then return end
 		if type(value) == "number" then
-			write_str(tostring(value))
+			write_str(if value ~= value then "nan" else tostring(value))
 		elseif type(value) == "string" then
 			display_string(value)
 		elseif type(value) == "boolean" then

@@ -1,7 +1,7 @@
 {
-	"passed": 40,
+	"passed": 41,
 	"failed": 0,
-	"known_failures": 12,
+	"known_failures": 11,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -41,7 +41,7 @@
 		{"id": "bug/pick-highlights-the-registered-part", "status": "pass"},
 		{"id": "bug/lon-strings-survive", "status": "pass"},
 		{"id": "bug/lon-nested-calls", "status": "pass"},
-		{"id": "bug/lon-numbers", "status": "known_failure", "note": "upstream bug: exponents with a sign can't be read, inf and nan remove the component"},
+		{"id": "bug/lon-numbers", "status": "pass"},
 		{"id": "bug/lon-cframe-and-brickcolor", "status": "known_failure", "note": "upstream bug: the output has no closing bracket or no quotes"},
 		{"id": "bug/lon-a-typo-does-not-remove", "status": "known_failure", "note": "upstream bug: an unknown name is nil, and nil removes the component"},
 		{"id": "bug/lon-shared-and-cyclic-tables", "status": "known_failure", "note": "upstream bug: only a direct child can point back, and to the wrong table"},

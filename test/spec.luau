@@ -895,7 +895,7 @@ test("bug/lon-nested-calls", function()
 	local _ = b
 end)
 
-known("bug/lon-numbers", "upstream bug: exponents with a sign can't be read, inf and nan remove the component", function()
+test("bug/lon-numbers", function()
 	for _, value in { 1e-5, 1e100, -2.5e-7, math.huge, -math.huge } do
 		eq(round(value), value)
 	end
