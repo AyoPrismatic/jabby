@@ -109,6 +109,7 @@ local function create_scheduler()
 		}
 		scheduler.system_frames[id] = {}
 		scheduler.system_frames_updated[id] = {}
+		scheduler.system_data_updated[id] = true
 		
 		if settings then
 			scheduler:set_system_data(id, settings)

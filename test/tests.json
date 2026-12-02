@@ -1,7 +1,7 @@
 {
-	"passed": 83,
+	"passed": 84,
 	"failed": 0,
-	"known_failures": 0,
+	"known_failures": 2,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -85,6 +85,9 @@
 		{"id": "bug/entity-window-late-reply", "status": "pass"},
 		{"id": "bug/entity-window-cancelled-addition", "status": "pass"},
 		{"id": "bug/spawn-app-returns-its-closer", "status": "pass"},
-		{"id": "bug/horizontal-scroller-unused-columns", "status": "pass"}
+		{"id": "bug/horizontal-scroller-unused-columns", "status": "pass"},
+		{"id": "bug/scheduler-announces-systems-without-settings", "status": "pass"},
+		{"id": "bug/registry-two-windows-pick", "status": "known_failure", "note": "upstream bug: both windows use one input action, closing one unbinds the other"},
+		{"id": "bug/lon-keeps-no-values", "status": "known_failure", "note": "upstream bug: the last edited value stays in memory"}
 	]
 }

@@ -1602,4 +1602,45 @@ test("bug/horizontal-scroller-unused-columns", function()
 	destroy()
 end)
 
+test("bug/scheduler-announces-systems-without-settings", function()
+	local scheduler, id = register_scheduler()
+	remotes.request_scheduler:fire(to_server, id)
+	frames(1)
+	local results = listen("scheduler_system_static_update")
+	scheduler:register_system()
+	frames(1)
+	eq(#results, 1)
+	remotes.disconnect_scheduler:fire(to_server, id)
+	frames(1)
+end)
+
+known("bug/registry-two-windows-pick", "upstream bug: both windows use one input action, closing one unbinds the other", function()
+	local world, id = register_world()
+	local _ = world
+	local function pick(window)
+		for _, child in window:GetDescendants() do
+			if child:IsA("ImageLabel") and child.Image == "rbxassetid://10734898355" then
+				H.fire(child.Parent.Activated)
+			end
+		end
+		frames(1)
+	end
+	app("registry", props(id), function(one)
+		pick(one)
+		app("registry", props(id), function(two)
+			pick(two)
+		end)
+		eq(next(game_.actions) ~= nil, true)
+	end)
+	eq(next(game_.actions), nil)
+end)
+
+known("bug/lon-keeps-no-values", "upstream bug: the last edited value stays in memory", function()
+	local weak = setmetatable({}, { __mode = "v" })
+	weak[1] = { a = { b = 1 } }
+	lon.compile(lon.parse(lon.output(weak[1], true, false)), { old = weak[1] })
+	H.collect()
+	eq(weak[1], nil)
+end)
+
 H.finish("test/tests.json")
