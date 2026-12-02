@@ -1439,7 +1439,7 @@ test("bug/loop-isolates-systems", function()
 	stop_inspect(4711)
 end)
 
-known("bug/registry-request-and-close-in-one-frame", "upstream bug: disconnects are handled before requests", function()
+test("bug/registry-request-and-close-in-one-frame", function()
 	local world, id = register_world()
 	world:set(world:entity(), named(world, "Value"), {}) -- tables are sent every frame
 	local results = listen("update_query_result")
