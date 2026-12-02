@@ -1,6 +1,3 @@
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-
 local pebble = require(script.Parent.Parent.Parent.Parent.Parent.pebble)
 local vide = require(script.Parent.Parent.Parent.Parent.Parent.vide)
 local tooltip = require(script.Parent.Parent.Parent.components.tooltip)
@@ -44,11 +41,10 @@ type props = {
 	destroy: () -> ()
 }
 
-local mouse_location = source(Vector2.zero)
-
-RunService.PreRender:Connect(function()
-	mouse_location(UserInputService:GetMouseLocation())
-end)
+local function to_count(text: string): number?
+	local n = tonumber(text)
+	return if n and n >= 1 and n < 2 ^ 31 then math.floor(n) else nil
+end
 
 return function(props: props)
 
@@ -288,13 +284,8 @@ return function(props: props)
 						oninput = page_input,
 	
 						enter = function(text)
-							local n = tonumber(text)
-	
-							if n == nil then
-								page_input(tostring(page()))
-							else
-								page(n)
-							end
+							page(to_count(text) or page())
+							page_input(tostring(page()))
 						end
 					},
 
@@ -326,13 +317,8 @@ return function(props: props)
 						oninput = rows_input,
 
 						enter = function(text)
-							local n = tonumber(text)
-
-							if n == nil then
-								rows_input(tostring(rows()))
-							else
-								rows(n)
-							end
+							rows(to_count(text) or rows())
+							rows_input(tostring(rows()))
 						end
 					},
 				},
@@ -479,7 +465,7 @@ return function(props: props)
 
 							disabled = function()
 								local max_pages = math.max(1, math.ceil(props.total_entities() / rows()))
-								return page() == max_pages or props.ok() == false
+								return page() >= max_pages or props.ok() == false
 							end
 						} :: Instance,
 						

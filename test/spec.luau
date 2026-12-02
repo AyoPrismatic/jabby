@@ -1009,7 +1009,7 @@ test("bug/scheduler-duplicate-frames", function()
 	destroy()
 end)
 
-known("bug/registry-window-bad-page-numbers", "upstream bug: 0 rows or page -3 are accepted", function()
+test("bug/registry-window-bad-page-numbers", function()
 	local world, id = register_world()
 	world:set(world:entity(), named(world, "Value"), 1)
 	app("registry", props(id), function(window)
