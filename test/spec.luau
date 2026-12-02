@@ -700,7 +700,7 @@ known("bug/registry-deleted-pair-target", "upstream bug: a misplaced parenthesis
 	stop(q)
 end)
 
-known("bug/entity-edit-an-unsaved-change", "upstream bug: the reply carries the id, the client looks up the name", function()
+test("bug/entity-edit-an-unsaved-change", function()
 	local world, id = register_world()
 	local e = world:entity()
 	world:set(e, named(world, "Health"), 10)

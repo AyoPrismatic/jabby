@@ -153,7 +153,7 @@ return function()
 			inspect_data.paused = settings.paused
 		end
 
-		for incoming, inspect_id, component in get_entity_component:iter() do
+		for incoming, inspect_id, name in get_entity_component:iter() do
 			if not traffic_check.check_no_wl(incoming.host) then continue end
 			local inspect_data = inspectors[inspect_id]
 			if not inspect_data then continue end
@@ -167,12 +167,12 @@ return function()
 				map_components[name] = id
 			end
 
-			local ok, component = pcall(get_component, component, map_components)
-			
+			local ok, component = pcall(get_component, name, map_components)
+
 			if component and ok then
-				remotes.return_component:fire(to, inspect_id, component, lon.output(world:get(entity, component), true, false))
+				remotes.return_component:fire(to, inspect_id, name, lon.output(world:get(entity, component), true, false))
 			else
-				remotes.return_component:fire(to, inspect_id, component, "nil")
+				remotes.return_component:fire(to, inspect_id, name, "nil")
 			end
 		end
 

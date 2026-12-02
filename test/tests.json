@@ -1,7 +1,7 @@
 {
-	"passed": 25,
+	"passed": 26,
 	"failed": 0,
-	"known_failures": 27,
+	"known_failures": 26,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -28,7 +28,7 @@
 		{"id": "bug/registry-large-tables-fit-the-remote", "status": "known_failure", "note": "upstream bug: the length is never counted, the unreliable remote drops over 900 bytes"},
 		{"id": "bug/registry-huge-page", "status": "known_failure", "note": "upstream bug: the loop runs to the requested row, however large"},
 		{"id": "bug/registry-deleted-pair-target", "status": "known_failure", "note": "upstream bug: a misplaced parenthesis only checks the second half of a pair"},
-		{"id": "bug/entity-edit-an-unsaved-change", "status": "known_failure", "note": "upstream bug: the reply carries the id, the client looks up the name"},
+		{"id": "bug/entity-edit-an-unsaved-change", "status": "pass"},
 		{"id": "bug/entity-unknown-component", "status": "pass"},
 		{"id": "bug/entity-unknown-inspector", "status": "pass"},
 		{"id": "bug/watch-delete-and-clear", "status": "known_failure", "note": "upstream bug: the placeholder for `no component` is read as an id"},
