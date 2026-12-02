@@ -79,57 +79,40 @@ return function()
 		end
 
 		local total_to_query = 0
+		local total_to_match = 0
+
+		local function find_problem(ctype: query_parser.PureComponent): string?
+			if ctype.value.type == "Entity" then
+				return if world.world:contains(ctype.value.entity) then nil else "entity does not exist"
+			end
+			return if map_components[ctype.value.name] then nil else `unknown component called {ctype.value.name}`
+		end
 
 		for _, ctype in result do
-			if not ok then break end
-
 			if ctype.query and not ctype.exclude then
 				total_to_query += 1
 			end
+			if not ctype.exclude then
+				total_to_match += 1
+			end
 
+			local problem
 			if ctype.type == "Component" then
-				if ctype.value.type == "Entity" then
-					if world.world:contains(ctype.value.entity) then continue end
-					return false, "entity does not exist"
-				elseif ctype.value.type == "Name" then
-					if map_components[ctype.value.name] then continue end
-					return false, `unknown component called {ctype.value.name}`
-				else
-					return false, "what"
-				end
+				problem = find_problem(ctype)
 			elseif ctype.type == "Relationship" then
-				local both_wildcard = ctype.left.type == "Wildcard" and ctype.right.type == "Wildcard"
-				if both_wildcard then
+				if ctype.left.type == "Wildcard" and ctype.right.type == "Wildcard" then
 					return false, `(*, *) is not a valid relationship`
 				end
-
-				local left = ctype.left
-				local right = ctype.right
-
-				if left.type == "Component" then
-					if left.value.type == "Entity" then
-						if world.world:contains(left.value.entity) then continue end
-						return false, "entity does not exist"
-					elseif left.value.type == "Name" then
-						if map_components[left.value.name] then continue end
-						return false, `unknown component called {left.value.name}`
-					else
-						return false, "what"
-					end
-				end
-
-				if right.type == "Component" then
-					if right.value.type == "Entity" then
-						if world.world:contains(right.value.entity) then continue end
-						return false, "entity does not exist"
-					elseif right.value.type == "Name" then
-						if map_components[right.value.name] then continue end
-						return false, `unknown component called {right.value.name}`
-					else
-						return false, "what"
-					end
+				problem = if ctype.left.type == "Component" then find_problem(ctype.left) else nil
+				if not problem and ctype.right.type == "Component" then
+					problem = find_problem(ctype.right)
 				end
 			end
+			if problem then return false, problem end
+		end
+
+		if total_to_match == 0 then
+			return false, if #result == 0 then "" else "nothing to query, all terms are excluded"
 		end
 
 		if total_to_query > 26 then
@@ -356,13 +339,15 @@ return function()
 				continue
 			end
 
-			local query = world:query(unpack(query_data.include))
+			-- without any values the tags are what to query for
+			local has_values = #query_data.include > 0
+			local query = world:query(unpack(if has_values then query_data.include else query_data.with))
 
 			if #query_data.exclude > 0 then
 				query = query:without(unpack(query_data.exclude))
 			end
 
-			if #query_data.with > 0 then
+			if has_values and #query_data.with > 0 then
 				query = query:with(unpack(query_data.with))
 			end
 

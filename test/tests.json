@@ -1,7 +1,7 @@
 {
-	"passed": 30,
+	"passed": 32,
 	"failed": 0,
-	"known_failures": 22,
+	"known_failures": 20,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -23,8 +23,8 @@
 		{"id": "parser/terms", "status": "pass"},
 		{"id": "bug/registry-last-row", "status": "known_failure", "note": "upstream bug: the rows 2 to 26 are filled, 1 to 25 are sent"},
 		{"id": "bug/registry-smaller-page", "status": "known_failure", "note": "upstream bug: rows of the larger page stay"},
-		{"id": "bug/registry-validates-both-sides", "status": "known_failure", "note": "upstream bug: a valid left side skips the check of the right side"},
-		{"id": "bug/registry-query-without-values", "status": "known_failure", "note": "upstream bug: world:query() without ids errors every frame"},
+		{"id": "bug/registry-validates-both-sides", "status": "pass"},
+		{"id": "bug/registry-query-without-values", "status": "pass"},
 		{"id": "bug/registry-large-tables-fit-the-remote", "status": "known_failure", "note": "upstream bug: the length is never counted, the unreliable remote drops over 900 bytes"},
 		{"id": "bug/registry-huge-page", "status": "known_failure", "note": "upstream bug: the loop runs to the requested row, however large"},
 		{"id": "bug/registry-deleted-pair-target", "status": "known_failure", "note": "upstream bug: a misplaced parenthesis only checks the second half of a pair"},

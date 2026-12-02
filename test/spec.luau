@@ -629,7 +629,7 @@ known("bug/registry-smaller-page", "upstream bug: rows of the larger page stay",
 	stop(q)
 end)
 
-known("bug/registry-validates-both-sides", "upstream bug: a valid left side skips the check of the right side", function()
+test("bug/registry-validates-both-sides", function()
 	local world, id = register_world()
 	named(world, "Child")
 	local results = listen("validate_result")
@@ -638,7 +638,7 @@ known("bug/registry-validates-both-sides", "upstream bug: a valid left side skip
 	deepEq({ results[1][5], results[1][6] }, { false, "unknown component called Nope" })
 end)
 
-known("bug/registry-query-without-values", "upstream bug: world:query() without ids errors every frame", function()
+test("bug/registry-query-without-values", function()
 	local world, id = register_world()
 	local value, dead = named(world, "Value"), named(world, "Dead")
 	world:set(world:entity(), value, 1)
