@@ -12,7 +12,7 @@ local function unmount_all()
 end
 
 local function spawn_app<T>(app: types.Application<T>, props: T): () -> ()
-	return vide.root(function(destroy)
+	local _, close = vide.root(function(destroy)
         
 		local cleanup = function()
 			destroy_fn[destroy] = nil
@@ -28,6 +28,8 @@ local function spawn_app<T>(app: types.Application<T>, props: T): () -> ()
 
 		return cleanup
 	end)
+
+	return close
 end
 
 return {

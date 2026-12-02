@@ -1,7 +1,7 @@
 {
-	"passed": 81,
+	"passed": 82,
 	"failed": 0,
-	"known_failures": 1,
+	"known_failures": 0,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -84,6 +84,6 @@
 		{"id": "bug/registry-window-new-query-starts-at-page-1", "status": "pass"},
 		{"id": "bug/entity-window-late-reply", "status": "pass"},
 		{"id": "bug/entity-window-cancelled-addition", "status": "pass"},
-		{"id": "bug/spawn-app-returns-its-closer", "status": "known_failure", "note": "upstream bug: vide.root returns its own destroy first"}
+		{"id": "bug/spawn-app-returns-its-closer", "status": "pass"}
 	]
 }

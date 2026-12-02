@@ -1554,7 +1554,7 @@ test("bug/entity-window-cancelled-addition", function()
 	end)
 end)
 
-known("bug/spawn-app-returns-its-closer", "upstream bug: vide.root returns its own destroy first", function()
+test("bug/spawn-app-returns-its-closer", function()
 	local close = spawn_app(apps.home, nil)
 	frames(1)
 	close()
