@@ -1,7 +1,7 @@
 {
-	"passed": 37,
+	"passed": 38,
 	"failed": 0,
-	"known_failures": 15,
+	"known_failures": 14,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -39,7 +39,7 @@
 		{"id": "bug/home-updates-once-per-client", "status": "pass"},
 		{"id": "bug/closed-windows-stop-listening", "status": "pass"},
 		{"id": "bug/pick-highlights-the-registered-part", "status": "pass"},
-		{"id": "bug/lon-strings-survive", "status": "known_failure", "note": "upstream bug: the backslash itself is unescaped, not the character after it"},
+		{"id": "bug/lon-strings-survive", "status": "pass"},
 		{"id": "bug/lon-nested-calls", "status": "known_failure", "note": "upstream bug: all calls share one argument table"},
 		{"id": "bug/lon-numbers", "status": "known_failure", "note": "upstream bug: exponents with a sign can't be read, inf and nan remove the component"},
 		{"id": "bug/lon-cframe-and-brickcolor", "status": "known_failure", "note": "upstream bug: the output has no closing bracket or no quotes"},

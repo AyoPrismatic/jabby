@@ -65,6 +65,7 @@ local alphabet = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"):split
 local symbols = ("[]{}(),;.:"):split("")
 
 local escape_chars = {
+	["\n"] = "\n", -- string.format("%q") writes a newline like this
 	a = "\a",
 	b = "\b",
 	f = "\f",
@@ -123,22 +124,27 @@ local function lex(source: string)
 	end
 
 	local function read_string(): String
-		local escaped = false
 		local token = ""
 		local eliminator = input.next()
 
-		while input.eof() == false and (input.peek() ~= eliminator or escaped) do
+		while input.eof() == false and input.peek() ~= eliminator do
 			local char = input.next()
-		
-			if char == "\\" then
-				escaped = true
+
+			if char ~= "\\" then
+				token ..= char
+				continue
 			end
 
-			if escaped then
-				token ..= escape_chars[char] or input.croak(`cannot escape {char}`)
-				escaped = false
+			if is_digit(input.peek()) then
+				local code = input.next()
+				while #code < 3 and is_digit(input.peek()) do
+					code ..= input.next()
+				end
+				if tonumber(code) > 255 then input.croak(`cannot escape {code}`) end
+				token ..= string.char(tonumber(code) :: number)
 			else
-				token ..= char
+				local escape = input.next()
+				token ..= escape_chars[escape] or input.croak(`cannot escape {escape}`)
 			end
 		end
 

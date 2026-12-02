@@ -878,7 +878,7 @@ test("bug/pick-highlights-the-registered-part", function()
 	eq(results[1][3], part)
 end)
 
-known("bug/lon-strings-survive", "upstream bug: the backslash itself is unescaped, not the character after it", function()
+test("bug/lon-strings-survive", function()
 	for _, value in { 'a"b', "a\nb", "a\\b", "\t", "a\\", "line\r\nline", "\0", "'" } do
 		eq(round(value), value)
 	end

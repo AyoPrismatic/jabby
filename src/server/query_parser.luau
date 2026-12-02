@@ -130,21 +130,16 @@ local function lex(source: string): Stream
 	end
 
 	local function read_string(): String
-		local escaped = false
 		local token = ""
 		local eliminator = input.next()
 		local from = input.pos()
 
-		while input.eof() == false and (input.peek() ~= eliminator or escaped) do
+		while input.eof() == false and input.peek() ~= eliminator do
 			local char = input.next()
-		
-			if char == "\\" then
-				escaped = true
-			end
 
-			if escaped then
+			if char == "\\" then
+				char = input.next()
 				token ..= escape_chars[char] or input.croak(`cannot escape {char}`)
-				escaped = false
 			else
 				token ..= char
 			end
