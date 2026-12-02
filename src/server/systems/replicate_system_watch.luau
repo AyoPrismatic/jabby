@@ -121,8 +121,13 @@ return function()
 	local request_create_watch = queue(remotes.create_watch)	
 	local request_remove_watch = queue(remotes.remove_watch)
 	local request_watch_data = queue(remotes.request_watch_data)
-	local request_stop_watch = queue(remotes.stop_watch)
-	local request_record_watch = queue(remotes.start_record_watch)
+	local request_recording = queue() -- starts and stops, in order
+	remotes.start_record_watch:connect(function(from, watch_id)
+		request_recording:add(from, watch_id, true)
+	end)
+	remotes.stop_watch:connect(function(from, watch_id)
+		request_recording:add(from, watch_id, false)
+	end)
 	local request_connect_watch = queue(remotes.connect_watch)
 	local request_disconnect_watch = queue(remotes.disconnect_watch)
 	local player_removing = queue(Players.PlayerRemoving)
@@ -145,9 +150,9 @@ return function()
 			owners[watch_id] = from.host
 		end
 
-		for from, watch_id in request_stop_watch:iter() do
+		for from, watch_id, recording in request_recording:iter() do
 			if not allowed(from) then continue end
-			stop_record_watch(watch_id)
+			if recording then start_record_watch(watch_id) else stop_record_watch(watch_id) end
 		end
 
 		for from, watch_id in request_remove_watch:iter() do
@@ -162,11 +167,6 @@ return function()
 				watch_id,
 				frame
 			)
-		end
-
-		for from, watch_id in request_record_watch:iter() do
-			if not allowed(from) then continue end
-			start_record_watch(watch_id)
 		end
 
 		for from, watch_id in request_connect_watch:iter() do

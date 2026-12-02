@@ -1206,7 +1206,7 @@ test("bug/watch-pairs-have-names", function()
 	end)
 end)
 
-known("bug/watch-start-and-stop-in-one-frame", "upstream bug: stops are handled before starts", function()
+test("bug/watch-start-and-stop-in-one-frame", function()
 	local scheduler, id = register_scheduler()
 	local system = scheduler:register_system()
 	next_watch += 1

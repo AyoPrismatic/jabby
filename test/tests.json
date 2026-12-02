@@ -1,7 +1,7 @@
 {
-	"passed": 60,
+	"passed": 61,
 	"failed": 0,
-	"known_failures": 22,
+	"known_failures": 21,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -62,7 +62,7 @@
 		{"id": "bug/watch-world-registered-twice", "status": "pass"},
 		{"id": "bug/watch-set-nil", "status": "pass"},
 		{"id": "bug/watch-pairs-have-names", "status": "pass"},
-		{"id": "bug/watch-start-and-stop-in-one-frame", "status": "known_failure", "note": "upstream bug: stops are handled before starts"},
+		{"id": "bug/watch-start-and-stop-in-one-frame", "status": "pass"},
 		{"id": "bug/watch-system-that-runs-twice-a-frame", "status": "known_failure", "note": "upstream bug: only every second frame is sent"},
 		{"id": "bug/scheduler-sends-every-frame", "status": "known_failure", "note": "upstream bug: one frame per system and tick, the others are dropped"},
 		{"id": "bug/scheduler-forgets-old-changes", "status": "known_failure", "note": "upstream bug: changes pile up while no client is connected"},
