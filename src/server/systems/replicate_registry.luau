@@ -30,7 +30,10 @@ type Connection = {
 	from: number,
 	upto: number,
 	--- how many rows the client has
-	rows: number
+	rows: number,
+	--- the entities of the last frame, as they were found and sorted
+	unsorted: {jecs.Entity<any>},
+	entities: {jecs.Entity<any>}
 
 }
 
@@ -263,6 +266,8 @@ return function()
 				connection.from = 1
 				connection.upto = 25
 				connection.rows = 0
+				connection.unsorted = {}
+				connection.entities = {}
 			else
 				local connection: Connection = {
 
@@ -284,7 +289,9 @@ return function()
 	
 					from = 1,
 					upto = 25,
-					rows = 0
+					rows = 0,
+					unsorted = {},
+					entities = {}
 				}
 	
 				processing_queries[query_id] = connection
@@ -406,18 +413,34 @@ return function()
 				total_entities += #archetype.entities
 			end
 
-			local entities = table.create(total_entities)
-			local at = total_entities
+			local entities = query_data.entities
+			local unsorted = query_data.unsorted
 			local row_entity = 1
+			local changed = #unsorted ~= total_entities
+			local at = 0
 
-			for _, archetype: jecs.Archetype in archetypes do
-				for row = #archetype.entities, 1, -1 do
-					local entity = archetype.entities[row]
-					table.insert(entities, entity)
+			if not changed then
+				for _, archetype: jecs.Archetype in archetypes do
+					for row, entity in archetype.entities do
+						if unsorted[at + row] ~= entity then
+							changed = true
+							break
+						end
+					end
+					if changed then break end
+					at += #archetype.entities
 				end
 			end
 
-			table.sort(entities)
+			if changed then
+				unsorted = table.create(total_entities)
+				for _, archetype: jecs.Archetype in archetypes do
+					table.move(archetype.entities, 1, #archetype.entities, #unsorted + 1, unsorted)
+				end
+				entities = table.clone(unsorted)
+				table.sort(entities)
+				query_data.unsorted, query_data.entities = unsorted, entities
+			end
 
 			for i = from, math.min(upto, total_entities) do
 				row_entity += 1
