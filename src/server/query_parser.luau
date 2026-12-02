@@ -389,6 +389,8 @@ local function parse(input: string): {PureComponent | Relationship}
 		end
 	end
 
+	if should_relationship then lexer.croak("missing )") end
+
 	table.insert(result, table.remove(components) :: any)
 
 	return result

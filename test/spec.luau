@@ -933,7 +933,7 @@ known("bug/lon-shared-and-cyclic-tables", "upstream bug: only a direct child can
 	eq(copy.child.deep.root, copy)
 end)
 
-known("bug/parser-unfinished-relationship", "upstream bug: (A, B without a closing bracket is read as B", function()
+test("bug/parser-unfinished-relationship", function()
 	throws(function()
 		query_parser("(A, B")
 	end)
