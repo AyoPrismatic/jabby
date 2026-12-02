@@ -601,7 +601,7 @@ end)
 
 -- Bugs ------------------------------------------------------------------------------------
 
-known("bug/registry-last-row", "upstream bug: the rows 2 to 26 are filled, 1 to 25 are sent", function()
+test("bug/registry-last-row", function()
 	local world, id = register_world()
 	local value = named(world, "Value")
 	for i = 1, 40 do
@@ -614,7 +614,7 @@ known("bug/registry-last-row", "upstream bug: the rows 2 to 26 are filled, 1 to 
 	stop(q)
 end)
 
-known("bug/registry-smaller-page", "upstream bug: rows of the larger page stay", function()
+test("bug/registry-smaller-page", function()
 	local world, id = register_world()
 	local value = named(world, "Value")
 	for i = 1, 40 do
@@ -672,7 +672,7 @@ known("bug/registry-large-tables-fit-the-remote", "upstream bug: the length is n
 	stop(q)
 end)
 
-known("bug/registry-huge-page", "upstream bug: the loop runs to the requested row, however large", function()
+test("bug/registry-huge-page", function()
 	local world, id = register_world()
 	world:set(world:entity(), named(world, "Value"), 1)
 	local results = listen("update_query_result")

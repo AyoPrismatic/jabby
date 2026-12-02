@@ -28,7 +28,9 @@ type Connection = {
 	old_columns: {{any}},	
 	
 	from: number,
-	upto: number
+	upto: number,
+	--- how many rows the client has
+	rows: number
 
 }
 
@@ -263,6 +265,7 @@ return function()
 				connection.old_columns = old_columns
 				connection.from = 1
 				connection.upto = 25
+				connection.rows = 0
 			else
 				local connection: Connection = {
 
@@ -283,7 +286,8 @@ return function()
 					old_columns = old_columns,
 	
 					from = 1,
-					upto = 25
+					upto = 25,
+					rows = 0
 				}
 	
 				processing_queries[query_id] = connection
@@ -309,8 +313,10 @@ return function()
 			local query = processing_queries[query_id]
 			if not query then continue end
 
+			if type(from) ~= "number" or type(to) ~= "number" then continue end
+
 			query.refresh = true
-			query.from = from
+			query.from = math.max(1, from)
 			query.upto = to
 		end
 
@@ -407,7 +413,7 @@ return function()
 
 			table.sort(entities)
 
-			for i = from, upto do
+			for i = from, math.min(upto, total_entities) do
 				row_entity += 1
 				local entity = entities[i]
 				if not entity then continue end
@@ -427,8 +433,11 @@ return function()
 			)
 
 			-- diff the columns and replicate any new values
+			local rows = query_data.rows
+			query_data.rows = row_entity
+
 			for column = 1, math.max(#new_columns, #old_columns) do
-				for row = 1, upto do
+				for row = 1, math.max(row_entity, rows) do
 					local new_value = new_columns[column][row]
 					local old_value = old_columns[column][row]
 
