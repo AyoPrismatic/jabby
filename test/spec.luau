@@ -939,7 +939,7 @@ test("bug/parser-unfinished-relationship", function()
 	end)
 end)
 
-known("bug/scheduler-search-with-a-broken-pattern", "upstream bug: a malformed pattern errors in every row", function()
+test("bug/scheduler-search-with-a-broken-pattern", function()
 	local scheduler, id = register_scheduler()
 	scheduler:register_system({ name = "a(b" })
 	scheduler:register_system({ name = "c" })

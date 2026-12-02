@@ -33,6 +33,11 @@ local function color(n: number)
 	return Color3.fromHSV((0.15 * (n-1)) % 1, 1, 1)
 end
 
+local function matches(name: string, query: string): boolean
+	local ok, found = pcall(string.match, name, query)
+	return if ok then found ~= nil else string.find(name, query, 1, true) ~= nil
+end
+
 local sort_by_options = {
 	"Name",
 	"Id",
@@ -103,7 +108,7 @@ return function(props: props)
 			end,
 
 			Visible = function()
-				return not not string.match(props.system_data()[id].name, systems_query())
+				return matches(props.system_data()[id].name, systems_query())
 			end,
 
 			changed("GuiState", gui_state),

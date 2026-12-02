@@ -1,7 +1,7 @@
 {
-	"passed": 44,
+	"passed": 45,
 	"failed": 0,
-	"known_failures": 8,
+	"known_failures": 7,
 	"tests": [
 		{"id": "surface", "status": "pass"},
 		{"id": "home/lists-server-objects", "status": "pass"},
@@ -46,7 +46,7 @@
 		{"id": "bug/lon-a-typo-does-not-remove", "status": "pass"},
 		{"id": "bug/lon-shared-and-cyclic-tables", "status": "pass"},
 		{"id": "bug/parser-unfinished-relationship", "status": "pass"},
-		{"id": "bug/scheduler-search-with-a-broken-pattern", "status": "known_failure", "note": "upstream bug: a malformed pattern errors in every row"},
+		{"id": "bug/scheduler-search-with-a-broken-pattern", "status": "pass"},
 		{"id": "bug/scheduler-systems-that-never-ran", "status": "known_failure", "note": "upstream bug: 0 / 0, the sizes and texts are NaN"},
 		{"id": "bug/scheduler-removed-system", "status": "known_failure", "note": "upstream bug: rows of a removed system index nil"},
 		{"id": "bug/scheduler-duplicate-frames", "status": "known_failure", "note": "upstream bug: a frame that arrives twice is added twice"},
